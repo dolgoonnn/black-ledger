@@ -14,7 +14,7 @@ import {
 } from "../domain/facts";
 import { mockRoleKeys, partiesFromKeys } from "../domain/parties";
 import { evaluate } from "../domain/rules";
-import { DEMO_LOTS, DEMO_PRICE_PER_T, DEMO_QUALITY, DEMO_QUANTITY_T, DEMO_SPEC } from "../domain/seed";
+import { DEMO_LOTS, DEMO_PRICE_PER_T, DEMO_QUANTITY_T, DEMO_SPEC, seedSteps, type DemoScript } from "../domain/seed";
 import { STEP_ROLE, type Hex, type Lot, type Party, type VerifyResult } from "../domain/types";
 import { assertNextStep, validateInput } from "./validate";
 import { LedgerError, type DocumentUpload, type LedgerSource, type StepInput } from "./types";
@@ -22,6 +22,7 @@ import { LedgerError, type DocumentUpload, type LedgerSource, type StepInput } f
 export interface MockOptions {
   delayMs?: number;
   now?: () => Date;
+  lots?: readonly DemoScript[]; // defaults to DEMO_LOTS; tests start lots earlier
 }
 
 export class MockSource implements LedgerSource {
@@ -31,10 +32,12 @@ export class MockSource implements LedgerSource {
   private readonly parties = partiesFromKeys(mockRoleKeys());
   private readonly delayMs: number;
   private readonly now: () => Date;
+  private readonly script: readonly DemoScript[];
 
   constructor(opts: MockOptions = {}) {
     this.delayMs = opts.delayMs ?? 1500;
     this.now = opts.now ?? (() => new Date());
+    this.script = opts.lots ?? DEMO_LOTS;
     this.seed();
   }
 
@@ -121,7 +124,7 @@ export class MockSource implements LedgerSource {
   private seed() {
     const start = this.now().getTime() - 3 * 60 * 60 * 1000;
     const at = (minutes: number) => new Date(start + minutes * 60 * 1000);
-    DEMO_LOTS.forEach((d, i) => {
+    this.script.forEach((d, i) => {
       const t0 = i * 30;
       const tradeDoc = keccak256(toHex(`${d.id}:trade-confirmation`));
       const f: LotFacts = {
@@ -135,12 +138,10 @@ export class MockSource implements LedgerSource {
         trade: this.fact(this.parties.exchange, tradeDoc, `${d.id}-арилжааны-баталгаа.pdf`, at(t0)),
       };
       this.docs.set(tradeDoc, { lotId: d.id, step: "trade" });
-      if (d.seededThrough === "assay") {
-        const loadDoc = keccak256(toHex(`${d.id}:mine-weighbridge`));
-        const assayDoc = keccak256(toHex(`${d.id}:lab-certificate`));
-        this.record(f, { step: "load", weightT: d.mineT }, loadDoc, `${d.id}-уурхайн-жин.pdf`, at(t0 + 20));
-        this.record(f, { step: "assay", quality: DEMO_QUALITY }, assayDoc, `${d.id}-шинжилгээ.pdf`, at(t0 + 60));
-      }
+      seedSteps(d).forEach((st, k) => {
+        const docHash = keccak256(toHex(`${d.id}:${st.docKey}`));
+        this.record(f, st.input, docHash, st.docName, at(t0 + 20 * (k + 1)));
+      });
       this.lots.set(d.id, f);
     });
   }

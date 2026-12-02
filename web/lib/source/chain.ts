@@ -29,7 +29,7 @@ import {
 } from "../domain/facts";
 import { partiesFromKeys, ROLES } from "../domain/parties";
 import { evaluate } from "../domain/rules";
-import { DEMO_LOTS, DEMO_PRICE_PER_T, DEMO_QUALITY, DEMO_QUANTITY_T, DEMO_SPEC } from "../domain/seed";
+import { DEMO_LOTS, DEMO_PRICE_PER_T, DEMO_QUANTITY_T, DEMO_SPEC, seedSteps } from "../domain/seed";
 import { STEP_ROLE, type Hex, type Lot, type Party, type Role, type VerifyResult } from "../domain/types";
 import { LedgerError, type DocumentUpload, type LedgerSource, type StepInput } from "./types";
 import { assertNextStep, validateInput } from "./validate";
@@ -128,7 +128,7 @@ export class ChainSource implements LedgerSource {
     };
   }
 
-  /** New run: opens both demo lots and pre-records LOT-002 through the assay. ~4 txs, one block or two. */
+  /** New run: opens both demo lots and pre-records the seeded steps (seed.ts). ~7 txs, sent back to back. */
   async reset() {
     const state = await this.loadState();
     // lotCount only grows, so it is a run number no earlier reset can have used.
@@ -145,13 +145,10 @@ export class ChainSource implements LedgerSource {
       const tradeDoc = keccak256(toHex(`${d.id}#${run}:trade-confirmation`));
       sent.push(await this.sendOpen(lotId, tradeDoc, nonce++));
       state.docNames[tradeDoc] = `${d.id}-арилжааны-баталгаа.pdf`;
-      if (d.seededThrough === "assay") {
-        const loadDoc = keccak256(toHex(`${d.id}#${run}:mine-weighbridge`));
-        const assayDoc = keccak256(toHex(`${d.id}#${run}:lab-certificate`));
-        sent.push(await this.sendStep(lotId, { step: "load", weightT: d.mineT }, loadDoc, nonce++));
-        sent.push(await this.sendStep(lotId, { step: "assay", quality: DEMO_QUALITY }, assayDoc, nonce++));
-        state.docNames[loadDoc] = `${d.id}-уурхайн-жин.pdf`;
-        state.docNames[assayDoc] = `${d.id}-шинжилгээ.pdf`;
+      for (const st of seedSteps(d)) {
+        const docHash = keccak256(toHex(`${d.id}#${run}:${st.docKey}`));
+        sent.push(await this.sendStep(lotId, st.input, docHash, nonce++));
+        state.docNames[docHash] = st.docName;
       }
     }
     await this.saveState(state);

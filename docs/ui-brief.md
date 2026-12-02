@@ -21,7 +21,9 @@ Two lots in the demo:
 | Lot | Mine | Border | Buyer | Result |
 |---|---|---|---|---|
 | LOT-001 | 6,400 t | 6,392 t | 6,388 t | Төлбөр шилжсэн + АМНАТ |
-| LOT-002 | 6,400 t | 6,208 t | 6,205 t | Хил 3% зөрсөн. Төлбөр зогссон |
+| LOT-002 | 6,400 t | 6,208 t | — (never recorded) | Хил 3% зөрсөн. Төлбөр зогссон |
+
+LOT-002 stops at the border, so its buyer weight is never entered. In the UI the buyer column shows «—» with «Лот зогссон тул бүртгэгдээгүй».
 
 **The wow moment:** on LOT-002, the border weight is submitted and the lot turns red right away ("Төлбөр зогссон"). Make that transition obvious, with a short animation and the reason in plain words.
 
@@ -53,9 +55,11 @@ All UI text is in Mongolian. Target is a 1920×1080 projector. Mobile is not nee
   - the tx link to the explorer
 - **Weight comparison:**
   - The three weights side by side: mine, border, buyer.
-  - The difference from the mine weight in % for each.
+  - Each weight is compared with **the one before it**, like the contract does:
+    - border vs mine: `weights.borderDiffPct`
+    - buyer vs border: `weights.buyerDiffPct`
   - The tolerance (0.5%), shown.
-  - Any weight outside tolerance shown in red.
+  - Any comparison outside tolerance shown in red. A weight that was never recorded shows «—».
 - **Quality vs spec:** a table with rows Ad, St,d, Mt, Qnet, G and columns Value, Limit, Pass/Fail.
 - **Result card** (after step 6, or as soon as the lot is held):
   - paid: lot value, АМНАТ 5%, amount sent to seller, plus the tx links
@@ -67,7 +71,7 @@ All UI text is in Mongolian. Target is a 1920×1080 projector. Mobile is not nee
     1. The button reads «Гарын үсэг зурж байна…».
     2. Then «Блокчэйнд бүртгэж байна…».
     3. When the call returns, the timeline updates.
-  - The POST can take **5–20 seconds** (block confirmation). Never block the whole page while it runs.
+  - The POST takes about **12–15 seconds** on Sepolia (one block). Mock mode fakes 1.5 s. Never block the whole page while it runs. Show the two stages in order and an elapsed-seconds counter, so the audience sees it working.
 - Small note under the file input: «Баримт өөрөө блокчэйнд орохгүй. Зөвхөн hash нь бүртгэгдэнэ.»
 
 ### Header: role switcher (global)
@@ -231,10 +235,14 @@ Step fields for `POST /api/lots/:id/steps/:step`:
 - `trade` comes from the reset seed. No form is needed for the demo.
 
 Demo seed after `/api/demo/reset`:
-- LOT-001: `trade` done, next is `load`.
+- LOT-001: `trade`, `load`, `assay` and `border` done, next is `receive`.
 - LOT-002: `trade`, `load` and `assay` done, next is `border`.
 
-This keeps the live part short: 4 submits on LOT-001, then 1 submit on LOT-002 that turns it red.
+The live part is two submits, about 15 s each on Sepolia:
+1. LOT-001 `receive` (role: Худалдан авагч) → paid, royalty shown.
+2. LOT-002 `border` (role: Хил) → held, red.
+
+The earlier steps are already signed by their own parties, so the timeline still shows five signers.
 
 ## 6. Mock mode (so we can work in parallel)
 

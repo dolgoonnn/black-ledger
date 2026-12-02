@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { MockSource } from "./mock";
 import { LedgerError } from "./types";
 import { parseStepInput } from "./validate";
-import { DEMO_QUALITY } from "../domain/seed";
+import { DEMO_LOTS, DEMO_QUALITY } from "../domain/seed";
 
 const doc = (text: string) => ({ name: `${text}.pdf`, bytes: new TextEncoder().encode(text) });
-const fresh = () => new MockSource({ delayMs: 0, now: () => new Date("2026-12-03T05:00:00Z") });
+const now = () => new Date("2026-12-03T05:00:00Z");
+const fresh = () => new MockSource({ delayMs: 0, now });
+// LOT-001 starting right after the trade, to exercise every submit path.
+const fromTrade = () =>
+  new MockSource({ delayMs: 0, now, lots: [{ ...DEMO_LOTS[0], seededThrough: "trade" }, DEMO_LOTS[1]] });
 
 async function expectCode(p: Promise<unknown>, code: string) {
   await expect(p).rejects.toBeInstanceOf(LedgerError);
@@ -13,11 +17,11 @@ async function expectCode(p: Promise<unknown>, code: string) {
 }
 
 describe("seed", () => {
-  it("matches the brief: LOT-001 waits at load, LOT-002 at border", async () => {
+  it("matches the brief: LOT-001 waits at receive, LOT-002 at border", async () => {
     const s = fresh();
     const lots = await s.listLots();
     expect(lots.map((l) => [l.id, l.status, l.nextStep, l.stepsDone])).toEqual([
-      ["LOT-001", "in_progress", "load", 1],
+      ["LOT-001", "in_progress", "receive", 4],
       ["LOT-002", "in_progress", "border", 3],
     ]);
     const l2 = await s.getLot("LOT-002");
@@ -28,8 +32,16 @@ describe("seed", () => {
 });
 
 describe("LOT-001 happy path", () => {
-  it("4 submits end in paid with royalty", async () => {
+  it("live demo: one submit from the seed ends in paid", async () => {
     const s = fresh();
+    const lot = await s.submitStep("LOT-001", { step: "receive", weightT: 6388 }, doc("act"));
+    expect(lot.status).toBe("paid");
+    expect(lot.weights).toMatchObject({ mineT: 6400, borderT: 6392, buyerT: 6388, pass: true });
+    expect(lot.settlement?.royaltyUsdt).toBe("38328.00");
+  });
+
+  it("4 submits from the trade end in paid with royalty", async () => {
+    const s = fromTrade();
     await s.submitStep("LOT-001", { step: "load", weightT: 6400 }, doc("mine"));
     await s.submitStep("LOT-001", { step: "assay", quality: DEMO_QUALITY }, doc("lab"));
     let lot = await s.submitStep("LOT-001", { step: "border", weightT: 6392 }, doc("border"));
@@ -71,26 +83,26 @@ describe("LOT-002 border mismatch", () => {
 
 describe("errors and guards", () => {
   it("rejects out-of-order steps and unknown lots", async () => {
-    const s = fresh();
+    const s = fromTrade();
     await expectCode(s.submitStep("LOT-001", { step: "border", weightT: 6400 }), "STEP_OUT_OF_ORDER");
     await expectCode(s.getLot("LOT-999"), "LOT_NOT_FOUND");
   });
   it("holds on a failed assay", async () => {
-    const s = fresh();
+    const s = fromTrade();
     await s.submitStep("LOT-001", { step: "load", weightT: 6400 });
     const lot = await s.submitStep("LOT-001", { step: "assay", quality: { ...DEMO_QUALITY, ash: 9.4 } });
     expect(lot.status).toBe("held");
     expect(lot.settlement?.reason).toContain("Ad 9.4");
   });
   it("rejects invalid numbers", async () => {
-    const s = fresh();
+    const s = fromTrade();
     await expectCode(s.submitStep("LOT-001", { step: "load", weightT: -1 }), "VALIDATION");
   });
 });
 
 describe("verify", () => {
   it("finds a signed document and misses an unknown one", async () => {
-    const s = fresh();
+    const s = fromTrade();
     await s.submitStep("LOT-001", { step: "load", weightT: 6400 }, doc("weighbridge"));
     const hit = await s.verify(new TextEncoder().encode("weighbridge"));
     expect(hit.match).toMatchObject({ lotId: "LOT-001", step: "load", signer: { role: "mine" } });

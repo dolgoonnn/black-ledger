@@ -27,20 +27,27 @@ describe.skipIf(!envFile)("ChainSource on a live node", () => {
     const s = load();
     const seeded = await s.reset();
     expect(seeded.map((l) => [l.id, l.nextStep])).toEqual([
-      ["LOT-001", "load"],
+      ["LOT-001", "receive"],
       ["LOT-002", "border"],
     ]);
 
-    const weighbridge = doc("weighbridge");
-    await s.submitStep("LOT-001", { step: "load", weightT: 6400 }, weighbridge);
-    await s.submitStep("LOT-001", { step: "assay", quality: DEMO_QUALITY }, doc("lab"));
-    await s.submitStep("LOT-001", { step: "border", weightT: 6392 }, doc("border"));
-    const paid = await s.submitStep("LOT-001", { step: "receive", weightT: 6388 }, doc("act"));
+    const seededLot = await s.getLot("LOT-001");
+    expect(seededLot.steps.slice(1, 4).map((st) => [st.status, st.signer?.role])).toEqual([
+      ["done", "mine"],
+      ["done", "lab"],
+      ["done", "border"],
+    ]);
+    expect(seededLot.quality.every((c) => c.pass)).toBe(true);
+    expect(seededLot.quality[0].value).toBe(DEMO_QUALITY.ash);
+
+    const weighbridge = doc("act");
+    const paid = await s.submitStep("LOT-001", { step: "receive", weightT: 6388 }, weighbridge);
     expect(paid.status).toBe("paid");
     expect(paid.settlement).toMatchObject({ valueUsdt: "766560.00", royaltyUsdt: "38328.00", sellerUsdt: "728232.00" });
     expect(paid.settlement?.txHash).toMatch(/^0x/);
     expect(paid.steps.every((st) => st.txHash && st.explorerUrl)).toBe(true);
-    expect(paid.steps[1]).toMatchObject({ docName: "weighbridge.pdf", signer: { role: "mine" } });
+    expect(paid.steps[1]).toMatchObject({ docName: "LOT-001-уурхайн-жин.pdf", signer: { role: "mine" } });
+    expect(paid.steps[4]).toMatchObject({ docName: "act.pdf", signer: { role: "buyer" } });
 
     const held = await s.submitStep("LOT-002", { step: "border", weightT: 6208 }, doc("border2"));
     expect(held.status).toBe("held");
@@ -50,7 +57,7 @@ describe.skipIf(!envFile)("ChainSource on a live node", () => {
     });
 
     const v = await s.verify(weighbridge.bytes);
-    expect(v.match).toMatchObject({ lotId: "LOT-001", step: "load", signer: { role: "mine" } });
+    expect(v.match).toMatchObject({ lotId: "LOT-001", step: "receive", signer: { role: "buyer" } });
     expect((await s.verify(new TextEncoder().encode("nope"))).match).toBeNull();
 
     const rows = await s.royalty();
