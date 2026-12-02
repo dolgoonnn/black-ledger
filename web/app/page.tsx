@@ -1,103 +1,94 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { fmtT, fmtTime, fmtUsdt } from "@/components/app/format";
+import { LotStatusBadge } from "@/components/app/status";
+import { usePoll } from "@/components/app/use-poll";
+import { STEP_LABEL } from "@/lib/domain/labels";
+import type { LotSummary } from "@/lib/domain/types";
+
+export default function LotsPage() {
+  const { data, error } = usePoll<LotSummary[]>("/api/lots");
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Нүүрсний лотууд</h1>
+        <p className="mt-1 text-muted-foreground">
+          Лот бүрийн жин, чанарыг оролцогч тал бүр өөрөө гарын үсэг зурж бүртгэнэ. Тохирвол төлбөр шилжиж, АМНАТ
+          тооцогдоно.
+        </p>
+      </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      <Card>
+        <CardHeader>
+          <CardTitle>Биржээр арилжсан лотууд</CardTitle>
+          <CardDescription>Лот дээр дарж дэлгэрэнгүйг харна уу.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {error && <p className="text-sm text-red-600">{error}</p>}
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Лот</TableHead>
+                <TableHead className="text-right">Тоо хэмжээ</TableHead>
+                <TableHead className="text-right">Үнэ / тн</TableHead>
+                <TableHead>Алхам</TableHead>
+                <TableHead>Төлөв</TableHead>
+                <TableHead>Үүссэн</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {!data &&
+                [0, 1].map((i) => (
+                  <TableRow key={i}>
+                    <TableCell colSpan={7}>
+                      <Skeleton className="h-6 w-full" />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              {data?.map((l) => (
+                <TableRow key={l.id} className="relative cursor-pointer text-base">
+                  <TableCell className="font-semibold">
+                    <Link href={`/lots/${l.id}`} className="after:absolute after:inset-0">
+                      {l.id}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{fmtT(l.quantityT)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{fmtUsdt(l.pricePerTonne)}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="flex gap-1">
+                        {Array.from({ length: 6 }, (_, i) => (
+                          <span
+                            key={i}
+                            className={`h-1.5 w-5 rounded-full ${i < l.stepsDone ? (l.status === "held" ? "bg-red-500" : "bg-blue-600") : "bg-neutral-200"}`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-sm text-muted-foreground">
+                        {l.stepsDone}/6{l.nextStep ? ` · ${STEP_LABEL[l.nextStep]}` : ""}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <LotStatusBadge status={l.status} />
+                  </TableCell>
+                  <TableCell className="text-sm text-muted-foreground tabular-nums">{fmtTime(l.createdAt)}</TableCell>
+                  <TableCell className="relative w-8">
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }

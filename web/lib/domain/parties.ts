@@ -5,21 +5,8 @@ import type { Hex, Party, Role } from "./types";
 export const ROLES: readonly Role[] = ["exchange", "mine", "lab", "border", "buyer"];
 
 // Display names are generic on purpose: the demo must not name real companies.
-export const PARTY_NAME: Record<Role, string> = {
-  exchange: "Хөрөнгийн бирж",
-  mine: "Уурхай ХХК",
-  lab: "Итгэмжлэгдсэн лаборатори",
-  border: "Хилийн боомт",
-  buyer: "Худалдан авагч",
-};
-
-export const ROLE_LABEL: Record<Role, string> = {
-  exchange: "Бирж",
-  mine: "Уурхай",
-  lab: "Лаборатори",
-  border: "Хил",
-  buyer: "Худалдан авагч",
-};
+import { PARTY_NAME } from "./labels";
+export { PARTY_NAME, ROLE_LABEL } from "./labels";
 
 export type RoleKeys = Record<Role, Hex>;
 
