@@ -21,6 +21,13 @@ npm run dev                  # http://localhost:3000, API under /api
 Chain mode: put the `.env.local` from `scripts/deploy.mjs` in `web/` (it sets `DATA_SOURCE=chain`).
 Then `curl -X POST localhost:3000/api/demo/reset` before each demo run (≈15 s on Sepolia).
 
+## Public deployment
+
+https://black-ledger-xi.vercel.app (Vercel, personal scope `dolgoonnns-projects`, chain mode on Sepolia).
+- `GET /api/health` shows what the deployment is wired to.
+- Reset before a demo: `./scripts/reset-demo.sh` (needs `DEMO_ADMIN_TOKEN` from `web/.env.local`).
+- Redeploy: `cd web && npx -y vercel@65.16.0 --scope dolgoonnns-projects deploy --prod`.
+
 ## Layout
 
 | Path | What | Owner |
