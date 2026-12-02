@@ -226,7 +226,7 @@ All routes are under `web/app/api/`. JSON responses. Errors return 4xx/5xx with 
 | POST | `/api/lots/:id/steps/:step` | `multipart/form-data`: step fields + `document` (file, optional) | `Lot` (updated) |
 | GET | `/api/royalty` | none | `RoyaltyRow[]` |
 | POST | `/api/verify` | `multipart/form-data`: `document` | `VerifyResult` |
-| POST | `/api/demo/reset` | none | `LotSummary[]` (reseeds both lots) |
+| POST | `/api/demo/reset` | none; header `x-demo-token` on the public deployment | `LotSummary[]` (reseeds both lots). Don't put a reset button in the public UI. |
 
 Step fields for `POST /api/lots/:id/steps/:step`:
 - `load`, `border`, `receive`: `weightT`
