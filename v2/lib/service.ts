@@ -144,7 +144,7 @@ export class LedgerService {
     const r = reconcile(lot);
     if (r.docsReceived === 0) throw new AppError("VALIDATION", "Баримтгүй лотод шийдвэр гаргах боломжгүй.");
     if (action === "release" && r.recommendation !== "release") {
-      throw new AppError("VALIDATION", "Зөрүү эсвэл дутуу баримттай лотын дэнчинг суллах боломжгүй.");
+      throw new AppError("VALIDATION", "Зөрүү эсвэл дутуу баримттай лотын гэрээг дүгнэх боломжгүй.");
     }
 
     const decidedAt = this.now().toISOString();

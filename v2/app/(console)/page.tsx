@@ -43,7 +43,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Лотууд</h1>
-          <p className="mt-1 text-sm text-neutral-500">Ачилт хийгдсэн лот бүрийн 4 баримтыг тулгаж, дэнчингийн шийдвэр гаргана.</p>
+          <p className="mt-1 text-sm text-neutral-500">Ачилт хийгдсэн лот бүрийн 4 баримтыг тулгаж, гэрээ дүгнэх шийдвэр гаргана.</p>
         </div>
       </div>
 
