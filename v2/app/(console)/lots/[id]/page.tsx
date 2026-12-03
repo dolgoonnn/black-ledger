@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Copy } from "@/components/app/copy";
+import { Qr, absoluteUrl } from "@/components/app/qr";
 import { DecisionPanel } from "@/components/app/decision-panel";
 import { DocumentSlot } from "@/components/app/document-slot";
 import { StatusBadge } from "@/components/app/status-badge";
@@ -134,7 +135,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
         </div>
 
         <aside className="space-y-6">
-          {decision ? <SealedReceipt lot={lot} /> : <DecisionPanel lotId={terms.lotId} recommendation={r.recommendation} docs={r.docsReceived} />}
+          {decision ? <SealedReceipt lot={lot} publicUrl={await absoluteUrl(`/r/${decision.recordHash}`)} /> : <DecisionPanel lotId={terms.lotId} recommendation={r.recommendation} docs={r.docsReceived} />}
 
           <div className="rounded-lg border border-neutral-200 bg-white p-4">
             <p className="text-sm font-medium">Гэрээний нөхцөл</p>
@@ -220,9 +221,8 @@ function Findings({ findings }: { findings: Finding[] }) {
   );
 }
 
-function SealedReceipt({ lot }: { lot: LotView }) {
+function SealedReceipt({ lot, publicUrl }: { lot: LotView; publicUrl: string }) {
   const d = lot.decision!;
-  const publicUrl = `/r/${d.recordHash}`;
   return (
     <div className="rounded-lg border border-neutral-900 bg-white">
       <div className="flex items-center gap-2 border-b border-neutral-200 px-4 py-3">
@@ -264,10 +264,13 @@ function SealedReceipt({ lot }: { lot: LotView }) {
         )}
       </dl>
       <div className="border-t border-neutral-200 p-4">
+        <div className="mb-3 flex items-center gap-3">
+          <Qr value={publicUrl} size={96} />
+          <p className="text-[11px] leading-relaxed text-neutral-500">Энэ кодыг актад хэвлэвэл утсаар уншуулж нийтийн бүртгэлийг шууд нээнэ.</p>
+        </div>
         <Link href={publicUrl} className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-neutral-200 text-sm font-medium hover:bg-neutral-50">
           Нийтийн хуудас <ExternalLink className="size-3.5" />
         </Link>
-        <p className="mt-2 text-[11px] text-neutral-500">Энэ холбоосоор иргэн, худалдан авагч нэвтрэлгүйгээр шалгана.</p>
       </div>
     </div>
   );

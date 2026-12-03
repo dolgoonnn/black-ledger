@@ -64,6 +64,9 @@ not-found lot and record, notary failure (502), loading skeleton, error boundary
 
 ## Chain mode
 
+Deployed: LotNotary on Sepolia at `0x83bc1bc9b0a6e3eb58d7603c2554aa804a509576` (block 12261033), operator = demo relayer.
+A seal takes ~25 s on Sepolia (tx + receipt); the decision button shows a spinner meanwhile.
+
 ```bash
 cd contracts && forge build && cd ../v2
 RPC_URL=… RELAYER_PRIVATE_KEY=0x… node scripts/deploy-notary.mjs >> .env.local
@@ -88,4 +91,3 @@ it can't fail on stage. Re-running changes the hashes; only re-run if the docume
 - In-memory store: data resets when the server restarts (and per serverless instance on Vercel).
   The chain record survives; `/r/[hash]` and `/verify` still find sealed records on chain.
 - No auth: the console assumes one exchange officer.
-- QR code on the receipt is not drawn yet (would need a `qrcode` dependency).
