@@ -32,20 +32,20 @@ export const STATUS_LABEL: Record<LotStatus, string> = {
   awaiting_docs: "Баримт дутуу",
   mismatch: "Зөрүүтэй",
   ready: "Шийдвэр хүлээж буй",
-  released: "Дэнчин суллах",
+  released: "Гэрээ дүгнэсэн",
   held: "Саатуулсан",
   retest: "Давтан шинжилгээ",
 };
 
 export const ACTION_LABEL: Record<Action, string> = {
-  release: "Дэнчинг суллах",
-  hold: "Дэнчинг саатуулах",
+  release: "Гэрээ дүгнэх",
+  hold: "Саатуулах (маргаантай)",
   retest: "Давтан шинжилгээ шаардах",
 };
 
 export const ACTION_PAST: Record<Action, string> = {
-  release: "Дэнчинг суллах шийдвэр",
-  hold: "Дэнчинг саатуулах шийдвэр",
+  release: "Гэрээ дүгнэх шийдвэр",
+  hold: "Саатуулах шийдвэр (ТТЖ 3.14)",
   retest: "Давтан шинжилгээ шаардсан",
 };
 

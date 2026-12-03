@@ -5,6 +5,10 @@ export const fmtT = (n: number | undefined, digits = 1) =>
 
 export const fmtUsd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/** Amount with its ISO currency as the exchange published it (USD, CNY …). */
+export const fmtMoney = (n: number | undefined, currency: string, digits = 1) =>
+  n === undefined ? "—" : `${n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: digits })} ${currency}`;
+
 export const fmtPct = (bps: number | undefined) =>
   bps === undefined ? "—" : `${bps > 0 ? "+" : ""}${(bps / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 

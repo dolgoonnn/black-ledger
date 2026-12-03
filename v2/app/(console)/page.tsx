@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { StatusBadge } from "@/components/app/status-badge";
 import { daysSince, fmtDate, fmtT, fmtUsd } from "@/lib/format";
 import { SLOTS, type LotStatus, type LotSummary } from "@/lib/domain/types";
+import { recentComexLots } from "@/lib/comex/client";
+import { tradeFromComex } from "@/lib/comex/orders";
 import { service } from "@/lib/service";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +38,8 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
 
   const mismatches = all.filter((l) => l.status === "mismatch").length;
   const overdue = all.filter((l) => !l.decidedAt && (daysSince(l.loadedAt, now) ?? 0) > SLA_DAYS).length;
+  const feed = await recentComexLots(10);
+  const marketLots = feed.lots.reduce((s, o) => s + tradeFromComex(o).lots.length, 0);
   const tonnesHeld = all.filter((l) => l.status === "held" || l.status === "mismatch").reduce((s, l) => s + l.quantityT, 0);
 
   return (
@@ -43,9 +47,20 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Лотууд</h1>
-          <p className="mt-1 text-sm text-neutral-500">Ачилт хийгдсэн лот бүрийн 4 баримтыг тулгаж, дэнчингийн шийдвэр гаргана.</p>
+          <p className="mt-1 text-sm text-neutral-500">Ачилт хийгдсэн лот бүрийн 4 баримтыг тулгаж, гэрээ дүгнэх шийдвэр гаргана.</p>
         </div>
       </div>
+
+      {marketLots > 0 && (
+        <Link href="/market" className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm hover:bg-neutral-50">
+          <span className="text-neutral-700">
+            МХБ-ийн сүүлийн {feed.days.length} арилжааны өдөр: <span className="font-medium text-neutral-900 tabular-nums">{feed.lots.length} арилжаа, {marketLots} лот</span> баримт хүлээж байна.
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-neutral-900">
+            Арилжааны бүртгэл <ChevronRight className="size-4" />
+          </span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Шийдвэр хүлээж буй" value={counts.attention} hint="Баримт бүрэн эсвэл зөрүү илэрсэн" />
