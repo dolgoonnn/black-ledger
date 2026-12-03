@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BorderTable, borderRows, medianGap } from "@/components/app/border-price";
 import { SellerTable, pct } from "@/components/app/seller-table";
 import { SignalChips } from "@/components/app/signal-chips";
 import { isCoal, monthly, priceBook, sellerName, sellerStats, signalsOf } from "@/lib/comex/analytics";
+import { BORDER_BAND, REFS } from "@/lib/comex/benchmark";
 import { allTrades } from "@/lib/comex/history";
 import { fmtDateTime, fmtMoney, fmtT } from "@/lib/format";
 
@@ -24,6 +26,10 @@ export default async function ControlPage() {
   const first = coal.at(-1)?.tradeDate ?? "—";
   const last = coal[0]?.tradeDate ?? "—";
   const ytd = coal.filter((t) => t.tradeDate >= "2026-01-01" && t.tradeDate <= "2026-10-31").reduce((s, t) => s + (t.tonnes ?? 0), 0);
+  const border = borderRows(coal);
+  const below = border.compared.filter((x) => x.c.gap <= -BORDER_BAND);
+  const typical = medianGap(border.compared);
+  const belowT = below.reduce((s, x) => s + (x.t.tonnes ?? 0), 0);
   const flagged = coal.map((t) => ({ t, s: signalsOf(t, book) })).filter((x) => x.s.length > 0);
 
   return (
@@ -63,6 +69,20 @@ export default async function ControlPage() {
             Арилжсан тонн бүр нийлүүлэгдсэнийг лотоор нь харуулах бүртгэл одоогоор алга.
           </p>
         )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm font-semibold">Үнэ: бирж vs хилийн зах зээл</h2>
+        <p className="max-w-3xl text-xs text-neutral-500">
+          2023 оноос өмнө ЭТТ нүүрсээ «уурхайн амны үнээр» зарж, зах зээлийн үнээс доогуур үнэлсэн гэж буруутгагдсан (CMI U4 Brief 2024:4). Одоо биржийн үнэ бүр ил тул
+          Ганцмодын зах зээлийн үнэтэй (НӨАТ-гүй) арилжаа бүрийг харьцуулж болно. {REFS.length} эх сурвалжтай лавлах үнэ, {border.compared.length} арилжаа.
+        </p>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <Stat label="Ердийн зөрүү (медиан)" value={typical === undefined ? "—" : `${Math.round(typical * 100)}%`} hint="Хил давах тээвэр, агуулах, бүрдүүлэлтийн зардал орно" />
+          <Stat label={`${Math.round(BORDER_BAND * 100)}%+ доогуур арилжаа`} value={below.length} hint={`${fmtT(belowT / 1e6, 1)} сая т: хяналтын нэгж харах ёстой`} tone="warn" />
+          <Stat label="Харьцуулсан ангилал" value="3" hint="Баяжуулсан коксжих (3#), 5# түүхий, 1/3 коксжих" />
+        </div>
+        <BorderTable rows={border.rows.slice(0, 14)} />
       </section>
 
       <section className="space-y-3">
