@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, ExternalLink, Info } from "lucide-react";
+import { SignalChips, sellerHref } from "@/components/app/signal-chips";
 import { StatusBadge } from "@/components/app/status-badge";
-import { recentComexLots } from "@/lib/comex/client";
+import { isCoal, priceBook, signalsOf, type Signal } from "@/lib/comex/analytics";
+import { allTrades } from "@/lib/comex/history";
 import { DEMO_CODE, demoTrade, tradeDocs, tradeFromComex, type Trade } from "@/lib/comex/orders";
 import { SLOT_SHORT } from "@/lib/domain/labels";
 import { SLOTS } from "@/lib/domain/types";
@@ -18,16 +20,18 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
   return { title: code === DEMO_CODE ? "Демо арилжаа" : code };
 }
 
-async function load(code: string): Promise<Trade | undefined> {
-  if (code === DEMO_CODE) return demoTrade(service().listLots());
-  const feed = await recentComexLots(10);
-  const order = feed.lots.find((l) => l.code === code);
-  return order ? tradeFromComex(order) : undefined;
+async function load(code: string): Promise<{ trade: Trade; signals: Signal[] } | undefined> {
+  if (code === DEMO_CODE) return { trade: demoTrade(service().listLots()), signals: [] };
+  const { trades } = await allTrades();
+  const order = trades.find((l) => l.code === code);
+  if (!order) return undefined;
+  return { trade: tradeFromComex(order), signals: signalsOf(order, priceBook(trades.filter(isCoal))) };
 }
 
 export default async function TradePage({ params }: { params: Promise<{ code: string }> }) {
-  const trade = await load(decodeURIComponent((await params).code));
-  if (!trade) notFound();
+  const found = await load(decodeURIComponent((await params).code));
+  if (!found) notFound();
+  const { trade, signals } = found;
   const { order, demo } = trade;
   const docs = tradeDocs(trade);
 
@@ -49,6 +53,16 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
         <p className="mt-1 text-sm text-neutral-500">
           {[order.tradeDate, order.contractType, demo ? undefined : `№${order.orderNo}`, order.category].filter(Boolean).join(" · ")}
         </p>
+        {(
+          <p className="mt-1 text-sm">
+            <span className="text-neutral-500">Худалдагч: </span>
+            <Link href={sellerHref(order.seller)} className="font-medium text-neutral-900 underline underline-offset-4">
+              {order.seller || "Тодорхойгүй"}
+            </Link>
+            {order.bidders !== undefined && <span className="text-neutral-500"> · {order.bidders} худалдан авагч оролцсон</span>}
+          </p>
+        )}
+        <SignalChips signals={signals} className="mt-2" />
       </div>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">

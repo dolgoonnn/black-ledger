@@ -48,7 +48,7 @@ export function demoTrade(lots: LotSummary[]): Trade {
     productType: "Баяжуулсан",
     category: "Коксжих нүүрс, баяжмал",
     contractType: "Спот",
-    seller: "Худалдагч А",
+    seller: lots[0]?.seller ?? "Худалдагч А",
     currency: "USD",
     price: tonnes ? Math.round((value / tonnes) * 10) / 10 : undefined,
     totalValue: value,

@@ -106,7 +106,7 @@ function Row({ trade }: { trade: Trade }) {
       </td>
       <td className="hidden px-4 py-3 text-neutral-700 md:table-cell">
         {order.category || order.product}
-        <p className="text-xs text-neutral-500">{order.productType}</p>
+        <p className="text-xs text-neutral-500">{demo ? order.productType : order.seller}</p>
       </td>
       <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
         {trade.lots.length} лот<p className="text-xs text-neutral-500">{fmtT(order.tonnes, 0)} т</p>
