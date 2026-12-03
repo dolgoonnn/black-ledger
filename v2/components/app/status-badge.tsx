@@ -16,15 +16,15 @@ const DOT: Record<LotStatus, string> = {
   awaiting_docs: "bg-neutral-400",
   mismatch: "bg-red-500",
   ready: "bg-blue-500",
-  released: "bg-white",
-  held: "bg-white",
+  released: "bg-blue-600",
+  held: "bg-red-600",
   retest: "bg-amber-500",
 };
 
 export function StatusBadge({ status, className }: { status: LotStatus; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset", STATUS_TONE[status], className)}>
-      <span className={cn("size-1.5 rounded-full", DOT[status])} />
+    <span className={cn("inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-neutral-800", className)}>
+      <span className={cn("size-2 rounded-full", DOT[status])} />
       {STATUS_LABEL[status]}
     </span>
   );

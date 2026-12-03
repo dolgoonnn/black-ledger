@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Search } from "lucide-react";
 import type { Metadata } from "next";
+import { Kpi, PageHead, Segments, dots } from "@/components/app/dash";
 import { StatusBadge } from "@/components/app/status-badge";
 import { daysSince, fmtDate, fmtT, fmtUsd } from "@/lib/format";
 import { SLOTS, type LotStatus, type LotSummary } from "@/lib/domain/types";
@@ -43,57 +44,41 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const tonnesHeld = all.filter((l) => l.status === "held" || l.status === "mismatch").reduce((s, l) => s + l.quantityT, 0);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Лотууд</h1>
-          <p className="mt-1 text-sm text-neutral-500">Ачилт хийгдсэн лот бүрийн 4 баримтыг тулгаж, гэрээ дүгнэх шийдвэр гаргана.</p>
-        </div>
-      </div>
+    <div className="space-y-4">
+      <PageHead title="Лотууд" />
 
-      {marketLots > 0 && (
-        <Link href="/market" className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm hover:bg-neutral-50">
-          <span className="text-neutral-700">
-            МХБ-ийн сүүлийн {feed.days.length} арилжааны өдөр: <span className="font-medium text-neutral-900 tabular-nums">{feed.lots.length} арилжаа, {marketLots} лот</span> баримт хүлээж байна.
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-neutral-900">
-            Арилжааны бүртгэл <ChevronRight className="size-4" />
-          </span>
-        </Link>
-      )}
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Kpi label="Шийдвэр хүлээж буй" value={counts.attention} hint="Баримт бүрэн эсвэл зөрүү илэрсэн" />
-        <Kpi label="Зөрүүтэй" value={mismatches} hint="Хүлцлээс давсан жин, чанар" tone={mismatches ? "red" : undefined} />
-        <Kpi label="Хугацаа хэтэрсэн" value={overdue} hint={`Ачилтаас ${SLA_DAYS}+ хоног, шийдвэргүй`} tone={overdue ? "amber" : undefined} />
-        <Kpi label="Эрсдэлтэй тонн" value={fmtT(tonnesHeld, 0)} hint="Зөрүүтэй + саатуулсан лот" />
+        <Kpi label="Зөрүүтэй" value={mismatches} hint="Хүлцлээс давсан жин, чанар" tone={mismatches ? "stop" : undefined} />
+        <Kpi label="Хугацаа хэтэрсэн" value={overdue} hint={`Ачилтаас ${SLA_DAYS}+ хоног, шийдвэргүй`} tone={overdue ? "warn" : undefined} />
+        <Kpi label="Эрсдэлтэй тонн" value={`${fmtT(tonnesHeld, 0)} т`} hint="Зөрүүтэй + саатуулсан лот" />
       </div>
 
-      <div className="rounded-lg border border-neutral-200 bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-3 py-2">
+      <section className="rounded-2xl bg-white p-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-2 pb-3">
           <nav className="flex min-w-0 gap-1 overflow-x-auto" aria-label="Шүүлтүүр">
             {TABS.map((t) => (
               <Link
                 key={t.key}
                 href={{ pathname: "/", query: { tab: t.key, ...(q ? { q } : {}) } }}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap text-neutral-600 hover:bg-neutral-100",
-                  tab === t.key && "bg-neutral-100 font-medium text-neutral-900",
+                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm whitespace-nowrap text-neutral-600 hover:bg-neutral-50",
+                  tab === t.key && "bg-neutral-900 font-medium text-white hover:bg-neutral-900",
                 )}
               >
                 {t.label}
-                <span className="text-xs text-neutral-400 tabular-nums">{counts[t.key]}</span>
+                <span className={cn("text-xs tabular-nums", tab === t.key ? "text-white/70" : "text-neutral-400")}>{counts[t.key]}</span>
               </Link>
             ))}
           </nav>
           <form className="relative w-full sm:w-auto" action="/">
             <input type="hidden" name="tab" value={tab} />
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-neutral-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-neutral-400" />
             <input
               name="q"
               defaultValue={sp.q}
               placeholder="Лот, гэрээний дугаар"
-              className="h-8 w-full rounded-md sm:w-56 border border-neutral-200 bg-white pr-2 pl-8 text-sm outline-none focus:border-neutral-400"
+              className="h-10 w-full rounded-full bg-neutral-50 pr-4 pl-10 text-sm outline-none placeholder:text-neutral-400 focus:bg-neutral-100 sm:w-64"
             />
           </form>
         </div>
@@ -101,32 +86,41 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
         {rows.length === 0 ? (
           <Empty tab={tab} q={q} />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
-                  <th className="px-4 py-2 font-medium">Лот</th>
-                  <th className="px-4 py-2 font-medium">Төлөв</th>
-                  <th className="hidden px-4 py-2 font-medium sm:table-cell">Баримт</th>
-                  <th className="px-4 py-2 text-right font-medium">Тоо хэмжээ</th>
-                  <th className="hidden px-4 py-2 text-right font-medium md:table-cell">Үнэ / т</th>
-                  <th className="hidden px-4 py-2 font-medium md:table-cell">Ачилт</th>
-                  <th className="px-4 py-2 text-right font-medium">Хоног</th>
-                  <th className="w-8" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((l) => (
-                  <Row key={l.lotId} lot={l} now={now} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className={`${COLS} px-4 pt-2 pb-1 text-xs text-neutral-500`}>
+              <span>Лот</span>
+              <span>Төлөв</span>
+              <span>Баримт</span>
+              <span className="text-right">Тоо хэмжээ</span>
+              <span className="text-right">Үнэ / т</span>
+              <span>Ачилт</span>
+              <span className="text-right">Хоног</span>
+              <span />
+            </div>
+            <ul>
+              {rows.map((l) => (
+                <Row key={l.lotId} lot={l} now={now} />
+              ))}
+            </ul>
+          </>
         )}
-      </div>
+      </section>
+
+      {marketLots > 0 && (
+        <Link href="/market" className="group flex items-center justify-between gap-3 rounded-2xl bg-white px-6 py-4 text-sm hover:bg-neutral-50">
+          <span className="text-neutral-600">
+            МХБ-ийн сүүлийн {feed.days.length} арилжааны өдөр: <span className="font-medium text-neutral-900 tabular-nums">{feed.lots.length} арилжаа, {marketLots} лот</span> баримт хүлээж байна.
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-neutral-900">
+            Арилжааны бүртгэл <ChevronRight className="size-4 text-neutral-400 group-hover:text-neutral-700" />
+          </span>
+        </Link>
+      )}
     </div>
   );
 }
+
+const COLS = "grid grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_130px_110px_100px_110px_70px_16px] items-center gap-x-6";
 
 function priority(l: LotSummary) {
   return { mismatch: 0, ready: 1, awaiting_docs: 2, retest: 3, held: 4, released: 5 }[l.status];
@@ -134,54 +128,35 @@ function priority(l: LotSummary) {
 
 function Row({ lot, now }: { lot: LotSummary; now: Date }) {
   const age = lot.decidedAt ? undefined : daysSince(lot.loadedAt, now);
+  const late = age !== undefined && age > SLA_DAYS;
   return (
-    <tr className="group relative border-b border-neutral-100 last:border-0 hover:bg-neutral-50">
-      <td className="px-4 py-3">
-        <Link href={`/lots/${lot.lotId}`} className="font-medium text-neutral-900 after:absolute after:inset-0">
+    <li className={`${COLS} group relative rounded-xl px-4 py-3.5 text-sm hover:bg-neutral-50`}>
+      <div className="min-w-0">
+        <Link href={`/lots/${lot.lotId}`} className="text-[15px] font-semibold text-neutral-900 after:absolute after:inset-0">
           {lot.lotId}
         </Link>
-        <p className="text-xs text-neutral-500">{lot.seller}</p>
-      </td>
-      <td className="px-4 py-3">
-        <StatusBadge status={lot.status} />
-        {lot.findings > 0 && !lot.decidedAt && <p className="mt-1 text-xs text-neutral-500">{lot.findings} асуудал</p>}
-      </td>
-      <td className="hidden px-4 py-3 sm:table-cell">
-        <DocMeter n={lot.docsReceived} />
-      </td>
-      <td className="px-4 py-3 text-right tabular-nums">{fmtT(lot.quantityT, 0)} т</td>
-      <td className="hidden px-4 py-3 text-right tabular-nums md:table-cell">{fmtUsd(lot.pricePerT)}</td>
-      <td className="hidden px-4 py-3 text-neutral-600 tabular-nums md:table-cell">{fmtDate(lot.loadedAt)}</td>
-      <td className={cn("px-4 py-3 text-right tabular-nums", age !== undefined && age > SLA_DAYS ? "font-medium text-amber-700" : "text-neutral-500")}>
-        {age ?? "—"}
-      </td>
-      <td className="pr-3 text-neutral-300 group-hover:text-neutral-500">
-        <ChevronRight className="size-4" />
-      </td>
-    </tr>
-  );
-}
-
-function DocMeter({ n }: { n: number }) {
-  return (
-    <div className="flex items-center gap-2">
-      <div className="flex gap-0.5">
-        {SLOTS.map((s, i) => (
-          <span key={s} className={cn("h-1.5 w-3 rounded-sm", i < n ? "bg-neutral-800" : "bg-neutral-200")} />
-        ))}
+        <p className="mt-0.5 text-[13px] text-neutral-500">{lot.seller}</p>
       </div>
-      <span className="text-xs text-neutral-500 tabular-nums">{n}/4</span>
-    </div>
-  );
-}
-
-function Kpi({ label, value, hint, tone }: { label: string; value: number | string; hint: string; tone?: "red" | "amber" }) {
-  return (
-    <div className="min-w-0 rounded-lg border border-neutral-200 bg-white p-4">
-      <p className="text-xs text-neutral-500">{label}</p>
-      <p className={cn("mt-1 text-2xl font-semibold tracking-tight tabular-nums", tone === "red" && "text-red-600", tone === "amber" && "text-amber-700")}>{value}</p>
-      <p className="mt-1 text-xs text-neutral-400">{hint}</p>
-    </div>
+      <div className="min-w-0">
+        <StatusBadge status={lot.status} />
+        {lot.findings > 0 && !lot.decidedAt && <p className="mt-0.5 pl-4 text-xs text-neutral-500">{lot.findings} асуудал</p>}
+      </div>
+      <div className="flex items-center gap-3">
+        <Segments filled={lot.docsReceived} total={SLOTS.length} />
+        <span className="text-xs tabular-nums">
+          <span className={lot.docsReceived > 0 ? "font-semibold text-neutral-900" : "text-neutral-400"}>{lot.docsReceived}</span>
+          <span className="text-neutral-400"> / {SLOTS.length}</span>
+        </span>
+      </div>
+      <p className="text-right whitespace-nowrap text-neutral-700 tabular-nums">{fmtT(lot.quantityT, 0)} т</p>
+      <p className="text-right text-[15px] font-semibold whitespace-nowrap tabular-nums">{fmtUsd(lot.pricePerT)}</p>
+      <p className="whitespace-nowrap text-neutral-600 tabular-nums">{dots(fmtDate(lot.loadedAt))}</p>
+      <p className={cn("flex items-center justify-end gap-2 tabular-nums", late ? "font-semibold text-neutral-900" : "text-neutral-500")}>
+        {late && <span className="size-2 rounded-full bg-amber-500" />}
+        {age ?? "—"}
+      </p>
+      <ChevronRight className="size-4 text-neutral-300 group-hover:text-neutral-500" />
+    </li>
   );
 }
 
@@ -200,3 +175,4 @@ function Empty({ tab, q }: { tab: Tab; q: string }) {
     </div>
   );
 }
+
