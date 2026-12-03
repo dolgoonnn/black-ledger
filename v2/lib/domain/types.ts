@@ -32,7 +32,7 @@ export interface Spec {
   cokingMin: number;
 }
 
-/** Price adjustment band from the lot ad (MSE rule §2.5). */
+/** Quality price adjustment, if the contract sets one (standard contract §5.6: methodology per contract). */
 export interface AdjustmentRule {
   /** Discount in % of lot value per 1 percentage point of ash above ashMax. */
   ashDiscountPerPct: number;
@@ -150,7 +150,7 @@ export interface Reconciliation {
   weights: WeightRow[];
   quality: QualityRow[];
   findings: Finding[];
-  adjustmentPct: number; // discount from §2.5 band, 0 if none
+  adjustmentPct: number; // discount from the contract §5.6 band, 0 if none
   recommendation: Recommendation;
   docsReceived: number;
 }

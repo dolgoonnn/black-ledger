@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileSearch, Inbox, ShieldCheck } from "lucide-react";
+import { Activity, FileSearch, Inbox, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/app/logo";
 import { NavLink } from "@/components/app/nav-link";
 import { ResetDemo } from "@/components/app/reset-demo";
@@ -26,6 +26,9 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
             <Inbox className="size-4" /> Лотууд
             {open > 0 && <span className="ml-auto rounded bg-neutral-900 px-1.5 text-[11px] font-medium text-white tabular-nums">{open}</span>}
           </NavLink>
+          <NavLink href="/market">
+            <Activity className="size-4" /> Арилжааны бүртгэл
+          </NavLink>
           <p className="px-2.5 pt-4 pb-1 text-[11px] font-medium tracking-wide text-neutral-400 uppercase">Нийтийн</p>
           <NavLink href="/verify">
             <FileSearch className="size-4" /> Баримт шалгах
@@ -51,6 +54,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           <Logo />
           <nav className="flex gap-3 text-sm">
             <Link href="/">Лотууд</Link>
+            <Link href="/market">Арилжаа</Link>
             <Link href="/verify">Шалгах</Link>
           </nav>
         </header>

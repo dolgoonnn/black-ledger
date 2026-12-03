@@ -60,7 +60,7 @@ export function reconcile(lot: Lot): Reconciliation {
     return { slot, weightT: w, deltaT, deltaBps, within, reference: false };
   });
 
-  // Quality against the lot ad, with the §2.5 price band for ash.
+  // Quality against the lot ad, with the contract §5.6 price band for ash.
   const q = docs.lab?.quality;
   const quality: QualityRow[] = q ? qualityRows(q, terms.spec) : [];
   let adjustmentPct = 0;
@@ -76,7 +76,7 @@ export function reconcile(lot: Lot): Reconciliation {
           code: "QUALITY_ADJUST",
           severity: "info",
           slot: "lab",
-          message: `${label.name} ${over} нэгжээр их: журмын 2.5-аар үнийг ${fmtPct(adjustmentPct)} бууруулна`,
+          message: `${label.name} ${over} нэгжээр их: гэрээний 5.6-аар үнийг ${fmtPct(adjustmentPct)} бууруулна`,
         });
         continue;
       }
@@ -132,7 +132,7 @@ export function statusOf(lot: Lot, r: Reconciliation): LotStatus {
 }
 
 /**
- * Royalty (АМНАТ) reference base: verified tonnes × MSE price × 5 %, after any §2.5 adjustment.
+ * Royalty (АМНАТ) reference base: verified tonnes × MSE price × 5 %, after any contract §5.6 adjustment.
  * A reference for the tax office to check, not an assessment. Uses the lowest verified weight.
  */
 export function royaltyBase(lot: Lot, r: Reconciliation): number | undefined {

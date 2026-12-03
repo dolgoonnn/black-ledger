@@ -58,7 +58,7 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
             </div>
           </Section>
 
-          <Section title="Тулгалт" aside={`Хүлцэл ±${(terms.toleranceBps / 100).toFixed(2)}% · журам 2.5`}>
+          <Section title="Тулгалт" aside={`Хүлцэл ±${(terms.toleranceBps / 100).toFixed(2)}% · гэрээний нөхцөл`}>
             <Findings findings={r.findings} />
             <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
               <table className="w-full text-sm">

@@ -33,6 +33,7 @@ npm test             # domain + service tests
 | `/` | Officer | Inbox: KPIs, status tabs, search, aging (days since loading) |
 | `/lots/[id]` | Officer | 4 document slots, weight + quality reconciliation, findings, decision, terms, audit trail |
 | `/r/[recordHash]` | Public | Sealed decision; recomputes the record hash from the shown facts and checks the chain |
+| `/market` | Officer | Live MSE trading reports from comex.mse.mn (last 10 trading days): code, order, tonnes, price, published spec |
 | `/verify` (`?h=0x…` prefill) | Public | Drop a document; hashed in the browser, only the hash is sent |
 
 States covered: empty inbox/search, 0–4 documents, unrecognised file → manual entry (flagged),
@@ -49,12 +50,13 @@ not-found lot and record, notary failure (502), loading skeleton, error boundary
 | POST | `/api/lots/:id/decision` | `{ action: release\|hold\|retest, reason, note? }` → seals |
 | POST | `/api/verify` | Public. `{ hash }` or multipart `file` |
 | GET | `/api/records/:hash` | Public record |
+| GET | `/api/comex?days=10` | Parsed public MSE trading reports (1–30 days). Upstream pages cached 15 min; partial days listed in `failedDays` |
 | POST | `/api/demo/reset` | Presenter reset (`x-demo-token` if `DEMO_ADMIN_TOKEN` set) |
 
 ## Domain
 
 - `lib/domain/reconcile.ts`: pure. Terminal weigh-out is the reference; customs and buyer must be
-  within the lot's tolerance (bps). Lab quality vs spec; ash inside the §2.5 band → price
+  within the lot's tolerance (bps). Lab quality vs spec; ash inside the contract §5.6 band → price
   discount, beyond it → re-test. Weight mismatch → hold. Royalty base is a reference only.
 - `lib/domain/record.ts`: canonical record (lot, terms, decision, document hashes, weights in kg)
   → keccak-256. Same facts → same hash.

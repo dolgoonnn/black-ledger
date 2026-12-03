@@ -44,7 +44,7 @@ describe("reconcile", () => {
     expect(reconcile(l).weights.find((w) => w.slot === "customs")!.within).toBe(false);
   });
 
-  it("ash inside the §2.5 band → price discount, still release", () => {
+  it("ash inside the contract §5.6 band → price discount, still release", () => {
     const r = reconcile(lot("CO-26-1192")); // ash 11.2 vs max 10.5 → 0.7 over × 1.5
     expect(r.adjustmentPct).toBeCloseTo(1.05, 2);
     expect(r.findings.some((f) => f.code === "QUALITY_ADJUST")).toBe(true);
