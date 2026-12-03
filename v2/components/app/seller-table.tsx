@@ -33,11 +33,11 @@ export function SellerTable({ rows, total }: { rows: SellerStats[]; total: numbe
               </td>
               <td className="px-4 py-3 text-right tabular-nums">{s.trades}</td>
               <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
-                {s.lots} лот<p className="text-xs text-neutral-500">{fmtT(s.tonnes, 0)} т</p>
+                {s.lots.toLocaleString("en-US")} лот<p className="text-xs text-neutral-500">{fmtT(s.tonnes, 0)} т</p>
               </td>
               <td className="hidden px-4 py-3 text-right tabular-nums md:table-cell">{pct(s.tonnes, total)}</td>
               <td className="hidden px-4 py-3 text-xs whitespace-nowrap text-neutral-500 lg:table-cell">{s.last}</td>
-              <td className="px-4 py-3 text-xs whitespace-nowrap text-neutral-500 tabular-nums">0 / {s.lots} лот</td>
+              <td className="px-4 py-3 text-xs whitespace-nowrap text-neutral-500 tabular-nums">0 / {s.lots.toLocaleString("en-US")} лот</td>
               <td className="px-4 py-3 text-right tabular-nums">{s.flagged > 0 ? <span className="text-amber-700">{s.flagged}</span> : <span className="text-neutral-300">0</span>}</td>
               <td className="pr-3 text-neutral-300 group-hover:text-neutral-500">
                 <ChevronRight className="size-4" />
