@@ -36,9 +36,15 @@ export default async function LotPage({ params }: { params: Promise<{ id: string
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
-          <ArrowLeft className="size-3.5" /> Лотууд
-        </Link>
+        <nav className="flex items-center gap-1.5 text-sm text-neutral-500">
+          <Link href="/market" className="inline-flex items-center gap-1 hover:text-neutral-900">
+            <ArrowLeft className="size-3.5" /> Арилжааны бүртгэл
+          </Link>
+          <span>/</span>
+          <Link href="/market/DEMO" className="hover:text-neutral-900">
+            Демо арилжаа
+          </Link>
+        </nav>
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold tracking-tight">{terms.lotId}</h1>
           <StatusBadge status={lot.status} />

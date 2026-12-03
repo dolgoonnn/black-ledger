@@ -2,7 +2,7 @@ import { OFFICER, SLOT_LABEL } from "./labels";
 import { docFromSample, sampleFor } from "./samples";
 import type { AuditEvent, Lot, LotTerms, Slot } from "./types";
 
-const SPEC = { ashMax: 10.5, sulfurMax: 0.8, moistureMax: 9.0, calorificMin: 7000, cokingMin: 75 };
+export const SPEC = { ashMax: 10.5, sulfurMax: 0.8, moistureMax: 9.0, calorificMin: 7000, cokingMin: 75 };
 const ADJUSTMENT = { ashDiscountPerPct: 1.5, ashRejectAbove: 1.0 };
 
 function terms(lotId: string, pricePerT: number, tradedAt: string): LotTerms {

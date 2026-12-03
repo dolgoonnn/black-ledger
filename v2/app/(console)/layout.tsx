@@ -22,12 +22,12 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
         </div>
         <nav className="flex flex-col gap-0.5 px-2">
           <p className="px-2.5 pt-3 pb-1 text-[11px] font-medium tracking-wide text-neutral-400 uppercase">Хяналт</p>
+          <NavLink href="/market">
+            <Activity className="size-4" /> Арилжааны бүртгэл
+          </NavLink>
           <NavLink href="/" exact>
             <Inbox className="size-4" /> Лотууд
             {open > 0 && <span className="ml-auto rounded bg-neutral-900 px-1.5 text-[11px] font-medium text-white tabular-nums">{open}</span>}
-          </NavLink>
-          <NavLink href="/market">
-            <Activity className="size-4" /> Арилжааны бүртгэл
           </NavLink>
           <p className="px-2.5 pt-4 pb-1 text-[11px] font-medium tracking-wide text-neutral-400 uppercase">Нийтийн</p>
           <NavLink href="/verify">
