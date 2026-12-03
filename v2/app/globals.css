@@ -131,3 +131,92 @@
     @apply font-sans;
   }
 }
+/* ───────── Projector scale + the stop moment (UI layer) ───────── */
+@media (min-width: 1600px) {
+  html { font-size: 20px; }
+}
+
+@keyframes bl-stop-wash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes bl-stop-card {
+  0% { opacity: 0; transform: scale(0.97); }
+  40% { opacity: 1; transform: scale(1.015); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes bl-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.bl-stop-wash { animation: bl-stop-wash 1100ms ease-out both; }
+.bl-stop-card { animation: bl-stop-card 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.bl-rise { animation: bl-rise 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .bl-stop-card, .bl-rise { animation: none; }
+  .bl-stop-wash { display: none; }
+}
+@keyframes bl-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bl-grow { transform-origin: bottom; animation: bl-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .bl-grow { animation: none; } }
+
+/* ───────── Trams look, light (UI layer) — clean white surfaces, Trams violet/pink as accents ───────── */
+body:has(.trams) {
+  background: #ffffff;
+  color: #14152e;
+}
+.trams {
+  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.005em;
+  color: #14152e;
+  --color-neutral-50: #f6f7fb;
+  --color-neutral-100: #eff0f7;
+  --color-neutral-200: #e4e6f0;
+  --color-neutral-300: #d0d3e2;
+  --color-neutral-400: #9a9db5;
+  --color-neutral-500: #6b6e8a;
+  --color-neutral-600: #4d5070;
+  --color-neutral-700: #383a59;
+  --color-neutral-800: #23254a;
+  --color-neutral-900: #14152e;
+  --color-slate-900: #2050e0;
+  /* ok / sealed = violet */
+  --color-blue-50: #edf2ff;
+  --color-blue-200: #c5d3fb;
+  --color-blue-500: #3b66f0;
+  --color-blue-600: #2050e0;
+  --color-blue-700: #1a3fb8;
+  --color-red-600: #df1c41;
+  --color-red-500: #e83557;
+  --background: #ffffff;
+  --foreground: #14152e;
+  --card: #ffffff;
+  --card-foreground: #14152e;
+  --popover: #ffffff;
+  --popover-foreground: #14152e;
+  --muted: #eff0f7;
+  --muted-foreground: #6b6e8a;
+  --accent: #eff0f7;
+  --accent-foreground: #14152e;
+  --border: #e4e6f0;
+  --input: #d0d3e2;
+  --ring: #2050e0;
+  --primary: #14152e;
+  --primary-foreground: #ffffff;
+  --secondary: #eff0f7;
+  --secondary-foreground: #14152e;
+}
+/* cards: 16px corner + a soft lifted shadow */
+.trams .rounded-lg.border, .trams .rounded-xl.border { border-radius: 8px; }
+/* main action + filled bars = violet */
+.trams .bg-neutral-900 { background-color: #14152e; }
+.trams .hover\:bg-neutral-800:hover, .trams button.bg-neutral-900:hover, .trams a.bg-neutral-900:hover { background-color: #2a2c4d; }
+.trams .bg-neutral-800, .trams .bg-neutral-700 { background-color: #2050e0; }
+.trams .border-neutral-900 { border-color: #14152e; }
+.trams .border-neutral-900.bg-neutral-50 { background-color: #f6f7fb; }
+/* side menu */
+.trams:has(> aside) { background: #f3f4f9; }
+.trams > aside { background: #ffffff; border-right-width: 0; border-radius: 16px; margin: 16px 0 16px 16px; top: 16px; height: calc(100dvh - 32px); }
+.trams header .size-6 { border-radius: 6px; background-color: #14152e; }
+.trams details > summary::-webkit-details-marker { display: none; }
