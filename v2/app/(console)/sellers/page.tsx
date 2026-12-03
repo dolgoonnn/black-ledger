@@ -15,7 +15,7 @@ export default async function SellersPage() {
   const coal = (await allTrades()).trades.filter(isCoal);
   const rows = sellerStats(coal, priceBook(coal));
   const total = rows.reduce((s, r) => s + r.tonnes, 0);
-  const demo = service().listLots();
+  const demo = await service().listLots();
   const first = coal.at(-1)?.tradeDate;
   const last = coal[0]?.tradeDate;
   const demoDocs = demo.reduce((s, l) => s + l.docsReceived, 0);

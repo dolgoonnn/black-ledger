@@ -28,7 +28,7 @@ export default async function InboxPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const tab: Tab = TABS.find((t) => t.key === sp.tab)?.key ?? "attention";
   const q = (sp.q ?? "").trim().toLowerCase();
-  const all = service().listLots();
+  const all = await service().listLots();
   const now = new Date();
 
   const counts = Object.fromEntries(TABS.map((t) => [t.key, all.filter((l) => t.match(l.status)).length])) as Record<Tab, number>;

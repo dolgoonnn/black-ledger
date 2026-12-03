@@ -8,9 +8,8 @@ import { service } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
 
-export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
-  const open = service()
-    .listLots()
+export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
+  const open = (await service().listLots())
     .filter((l) => l.status === "mismatch" || l.status === "ready").length;
   const network = service().notary.network;
   return (
