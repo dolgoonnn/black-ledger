@@ -26,7 +26,7 @@ export function ResetDemo() {
           }
         })
       }
-      className="flex items-center gap-1.5 text-[11px] text-neutral-400 hover:text-neutral-700 disabled:opacity-50"
+      className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-white text-xs font-medium text-neutral-700 hover:text-neutral-900 disabled:opacity-50"
     >
       <RotateCcw className="size-3" /> Демо шинэчлэх
     </button>

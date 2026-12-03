@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Clock, FileSearch, Loader2 } from "lucide-react";
+import { Loader2, Plus } from "lucide-react";
+import { dots } from "@/components/app/dash";
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { keccak256 } from "viem";
@@ -55,14 +56,21 @@ export function VerifyTool({ initialHash }: { initialHash?: string }) {
           const f = e.dataTransfer.files[0];
           if (f) void onFile(f);
         }}
-        className={cn(
-          "flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-neutral-300 px-6 py-10 text-center transition-colors hover:bg-neutral-50",
-          drag && "border-neutral-900 bg-neutral-50",
-        )}
+        className="block cursor-pointer rounded-3xl bg-white p-3"
       >
-        {pending ? <Loader2 className="size-6 animate-spin text-neutral-500" /> : <FileSearch className="size-6 text-neutral-400" />}
-        <span className="text-sm font-medium">{pending ? "Шалгаж байна…" : "Баримтаа энд чирж оруулах эсвэл сонгох"}</span>
-        <span className="text-xs text-neutral-500">PDF, зураг · файл таны төхөөрөмжөөс гарахгүй</span>
+        <span
+          className={cn(
+            "flex flex-col items-center rounded-2xl border-2 border-dashed border-neutral-200 px-6 py-12 text-center transition-colors hover:border-neutral-300 hover:bg-neutral-50",
+            drag && "border-blue-600 bg-blue-50",
+          )}
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-neutral-100 text-neutral-700">
+            {pending ? <Loader2 className="size-5 animate-spin" /> : <Plus className="size-5" />}
+          </span>
+          <span className="mt-4 text-base font-semibold text-neutral-900">{pending ? "Шалгаж байна…" : "Баримтаа энд чирж оруулах эсвэл сонгох"}</span>
+          <span className="mt-1 text-sm text-neutral-500">PDF, зураг · файл таны төхөөрөмжөөс гарахгүй</span>
+          {!pending && <span className="mt-6 flex h-11 items-center rounded-full bg-neutral-900 px-6 text-sm font-medium text-white">Файл сонгох</span>}
+        </span>
         <input
           type="file"
           className="sr-only"
@@ -75,7 +83,8 @@ export function VerifyTool({ initialHash }: { initialHash?: string }) {
       </label>
 
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        <div className="flex items-start gap-3 rounded-2xl bg-white px-6 py-4 text-sm text-neutral-800" role="alert">
+          <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-red-600" />
           {error}
         </div>
       )}
@@ -90,7 +99,7 @@ function Result({ r, fileName }: { r: VerifyResult; fileName?: string }) {
 
   if (chain) {
     return (
-      <Card tone="ok" icon={<CircleCheck className="size-5" />} title="Эх хувь. Нийтийн бүртгэлд битүүмжлэгдсэн.">
+      <Card tone="ok" title="Эх хувь. Нийтийн бүртгэлд битүүмжлэгдсэн.">
         <Rows
           rows={[
             ["Файл", fileName],
@@ -98,16 +107,16 @@ function Result({ r, fileName }: { r: VerifyResult; fileName?: string }) {
             ["Гаргагч", doc?.issuer],
             ["Лот", chain.lotId],
             ["Шийдвэр", ACTION_PAST[chain.action]],
-            ["Битүүмжилсэн", fmtDateTime(chain.sealedAt)],
+            ["Битүүмжилсэн", dots(fmtDateTime(chain.sealedAt))],
             ["Файлын хээ", shortHash(r.hash, 10)],
           ]}
         />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/r/${chain.recordHash}`} className="h-9 rounded-md bg-neutral-900 px-3 text-sm leading-9 font-medium text-white">
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Link href={`/r/${chain.recordHash}`} className="h-11 rounded-full bg-neutral-900 px-6 text-sm leading-[44px] font-medium text-white">
             Лотын бүртгэлийг харах
           </Link>
           {chain.explorerUrl && (
-            <a href={chain.explorerUrl} target="_blank" rel="noreferrer" className="h-9 rounded-md border border-neutral-200 px-3 text-sm leading-9 font-medium">
+            <a href={chain.explorerUrl} target="_blank" rel="noreferrer" className="h-11 rounded-full bg-neutral-100 px-6 text-sm leading-[44px] font-medium text-neutral-900">
               Блокчэйн дээр харах
             </a>
           )}
@@ -118,7 +127,7 @@ function Result({ r, fileName }: { r: VerifyResult; fileName?: string }) {
 
   if (doc) {
     return (
-      <Card tone="pending" icon={<Clock className="size-5" />} title="Бүртгэгдсэн. Шийдвэр хараахан битүүмжлэгдээгүй.">
+      <Card tone="pending" title="Бүртгэгдсэн. Шийдвэр хараахан битүүмжлэгдээгүй.">
         <Rows
           rows={[
             ["Файл", fileName],
@@ -128,34 +137,26 @@ function Result({ r, fileName }: { r: VerifyResult; fileName?: string }) {
             ["Файлын хээ", shortHash(r.hash, 10)],
           ]}
         />
-        <p className="mt-3 text-xs text-neutral-600">Биржийн хяналт энэ баримтыг хүлээн авсан. Лотын шийдвэр гарахад нийтийн бүртгэлд битүүмжлэгдэнэ.</p>
+        <p className="mt-4 text-sm text-neutral-500">Биржийн хяналт энэ баримтыг хүлээн авсан. Лотын шийдвэр гарахад нийтийн бүртгэлд битүүмжлэгдэнэ.</p>
       </Card>
     );
   }
 
   return (
-    <Card tone="bad" icon={<CircleAlert className="size-5" />} title="Бүртгэлд олдсонгүй.">
+    <Card tone="bad" title="Бүртгэлд олдсонгүй.">
       <p className="text-sm">
         {fileName ? `«${fileName}»` : "Энэ хээтэй"} баримт биржийн хяналтын бүртгэлд болон нийтийн блокчэйнд байхгүй. Баримт өөрчлөгдсөн, эсвэл хяналтад хараахан ирээгүй байна.
       </p>
-      <p className="mt-2 font-mono text-xs text-neutral-500">{shortHash(r.hash, 10)}</p>
+      <p className="mt-2 font-mono text-xs text-white/80">{shortHash(r.hash, 10)}</p>
     </Card>
   );
 }
 
-function Card({ tone, icon, title, children }: { tone: "ok" | "pending" | "bad"; icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Card({ tone, title, children }: { tone: "ok" | "pending" | "bad"; title: string; children: React.ReactNode }) {
   return (
-    <div
-      role="status"
-      className={cn(
-        "rounded-lg border p-5",
-        tone === "ok" && "border-neutral-900 bg-white",
-        tone === "pending" && "border-blue-200 bg-blue-50/50",
-        tone === "bad" && "border-red-300 bg-red-50 text-red-900",
-      )}
-    >
-      <div className="mb-3 flex items-center gap-2 font-medium">
-        {icon}
+    <div role="status" className={cn("rounded-2xl p-6", tone === "ok" && "bl-rise bg-white", tone === "pending" && "bg-white", tone === "bad" && "bl-stop-card bg-red-600 text-white")}>
+      <div className="mb-4 flex items-start gap-3 text-lg font-semibold">
+        <span className={cn("mt-2 size-2.5 shrink-0 rounded-full", tone === "ok" && "bg-blue-600", tone === "pending" && "bg-neutral-400", tone === "bad" && "bg-white")} />
         {title}
       </div>
       {children}
@@ -165,13 +166,13 @@ function Card({ tone, icon, title, children }: { tone: "ok" | "pending" | "bad";
 
 function Rows({ rows }: { rows: [string, string | undefined][] }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
+    <dl className="space-y-1 text-sm">
       {rows
         .filter((r): r is [string, string] => Boolean(r[1]))
         .map(([k, v]) => (
-          <div key={k} className="contents">
-            <dt className="text-neutral-500">{k}</dt>
-            <dd className="text-neutral-900">{v}</dd>
+          <div key={k} className="flex items-baseline justify-between gap-6 rounded-xl bg-neutral-50 px-4 py-2.5">
+            <dt className="shrink-0 text-neutral-500">{k}</dt>
+            <dd className="min-w-0 text-right font-medium break-words text-neutral-900">{v}</dd>
           </div>
         ))}
     </dl>

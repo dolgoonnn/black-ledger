@@ -5,9 +5,10 @@ import { cn } from "@/lib/utils";
 export function SignalChips({ signals, className }: { signals: Signal[]; className?: string }) {
   if (signals.length === 0) return null;
   return (
-    <div className={cn("flex flex-wrap gap-1", className)}>
+    <div className={cn("flex flex-wrap gap-x-4 gap-y-1", className)}>
       {signals.map((s) => (
-        <span key={s.kind} className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] whitespace-nowrap text-amber-800 ring-1 ring-amber-200 ring-inset">
+        <span key={s.kind} className="inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap text-neutral-700">
+          <span className="size-1.5 rounded-full bg-amber-500" />
           {s.label}
         </span>
       ))}

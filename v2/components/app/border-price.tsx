@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { dots } from "@/components/app/dash";
 import { BORDER_BAND, compareToBorder, GRADE_LABEL, type Grade, type PriceCompare } from "@/lib/comex/benchmark";
 import type { ComexLot } from "@/lib/comex/parse";
 import { cn } from "@/lib/utils";
@@ -49,48 +50,57 @@ export function borderRows(trades: ComexLot[]): { rows: BorderRow[]; compared: {
   return { rows, compared };
 }
 
-/** Exchange price as a bar against the border-market price (the full width). */
-function GapBar({ gap }: { gap: number }) {
-  const w = Math.max(0, Math.min(1, 1 + gap));
+/** Exchange price as a thick bar against the border-market price (the full width). */
+function GapBar({ gap, h = 20, className = "w-44" }: { gap: number; h?: number; className?: string }) {
+  const w = Math.max(0.04, Math.min(1, 1 + gap));
+  const color = gap <= -BORDER_BAND ? "#dc2626" : "#14152e";
+  const r = Math.round(h * 0.16);
+  const step = Math.round(h * 0.38);
   return (
-    <div className="relative h-2 w-40 rounded-sm bg-neutral-200">
-      <div className={cn("h-2 rounded-sm", gap <= -BORDER_BAND ? "bg-red-500" : "bg-neutral-800")} style={{ width: `${w * 100}%` }} />
+    <div className={cn("flex items-end gap-[2px]", className)} style={{ height: h }}>
+      {[0.46, 0.62, 0.77].map((k) => (
+        <span key={k} className="shrink-0" style={{ width: step, height: Math.round(h * k), borderRadius: r, backgroundColor: color }} />
+      ))}
+      <span className="h-full" style={{ flexGrow: w, flexBasis: 0, borderRadius: r, backgroundColor: color }} />
+      {w < 0.99 && <span className="h-full bg-neutral-200" style={{ flexGrow: 1 - w, flexBasis: 0, borderRadius: r }} />}
     </div>
   );
 }
 
+const COLS = "grid grid-cols-[90px_minmax(0,1fr)_130px_130px_270px] items-center gap-x-6";
+
 export function BorderTable({ rows }: { rows: BorderRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
-            <th className="px-4 py-2 font-medium">Сар</th>
-            <th className="px-4 py-2 font-medium">Ангилал</th>
-            <th className="px-4 py-2 text-right font-medium">Биржийн үнэ</th>
-            <th className="px-4 py-2 text-right font-medium">Хилийн зах зээл</th>
-            <th className="px-4 py-2 font-medium">Зөрүү</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={`${r.grade}|${r.month}`} className="border-b border-neutral-100 last:border-0">
-              <td className="px-4 py-2.5 tabular-nums">{r.month}</td>
-              <td className="px-4 py-2.5 text-neutral-700">
-                {GRADE_LABEL[r.grade]} <span className="text-xs text-neutral-400">· {r.trades} арилжаа</span>
-              </td>
-              <td className="px-4 py-2.5 text-right tabular-nums">{fmtCny(r.tradeCny)}</td>
-              <td className="px-4 py-2.5 text-right text-neutral-500 tabular-nums">{fmtCny(r.refCny)}</td>
-              <td className="px-4 py-2.5">
-                <div className="flex items-center gap-3">
-                  <GapBar gap={r.gap} />
-                  <span className={cn("w-12 text-right tabular-nums", r.gap <= -BORDER_BAND ? "font-semibold text-red-700" : "text-neutral-600")}>{fmtGap(r.gap)}</span>
-                </div>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div>
+      <div className={cn(COLS, "px-4 pb-1 text-xs text-neutral-500")}>
+        <span>Сар</span>
+        <span>Ангилал</span>
+        <span className="text-right">Биржийн үнэ</span>
+        <span className="text-right">Хилийн зах зээл</span>
+        <span>Зөрүү</span>
+      </div>
+      <ul>
+        {rows.map((r) => {
+          const low = r.gap <= -BORDER_BAND;
+          return (
+            <li key={`${r.grade}|${r.month}`} className={cn(COLS, "rounded-xl px-4 py-2.5 text-sm")}>
+              <span className="text-neutral-700 tabular-nums">{dots(r.month)}</span>
+              <span className="min-w-0 text-neutral-900">
+                {GRADE_LABEL[r.grade]} <span className="text-xs text-neutral-500">· {r.trades} арилжаа</span>
+              </span>
+              <span className="text-right text-[15px] font-semibold tabular-nums">{fmtCny(r.tradeCny)}</span>
+              <span className="text-right text-neutral-500 tabular-nums">{fmtCny(r.refCny)}</span>
+              <span className="flex items-center gap-3">
+                <GapBar gap={r.gap} />
+                <span className="flex w-16 items-center justify-end gap-1.5 tabular-nums">
+                  {low && <span className="size-1.5 rounded-full bg-red-600" />}
+                  <span className={low ? "font-semibold text-neutral-900" : "text-neutral-600"}>{fmtGap(r.gap)}</span>
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -99,24 +109,32 @@ export function BorderTable({ rows }: { rows: BorderRow[] }) {
 export function BorderCard({ c }: { c: PriceCompare }) {
   const low = c.gap <= -BORDER_BAND;
   return (
-    <div className={cn("rounded-lg border bg-white px-4 py-3 text-sm", low ? "border-red-200" : "border-neutral-200")}>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p className="text-xs text-neutral-500">Хилийн зах зээлтэй харьцуулбал (Ганцмод, НӨАТ-гүй, юань/т)</p>
-        <p className={cn("text-lg font-semibold tabular-nums", low && "text-red-700")}>{fmtGap(c.gap)}</p>
+    <section className="rounded-2xl bg-white p-6 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+        <h2 className="text-base font-semibold">
+          Хилийн зах зээлтэй харьцуулбал <span className="ml-1 text-sm font-normal text-neutral-500">Ганцмод, НӨАТ-гүй, юань/т</span>
+        </h2>
+        <p className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight tabular-nums">
+          {low && <span className="size-2.5 rounded-full bg-red-600" />}
+          {fmtGap(c.gap)}
+        </p>
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <GapBar gap={c.gap} />
-        <span className="text-neutral-700 tabular-nums">
-          {fmtCny(c.tradeCny)} <span className="text-neutral-400">vs</span> {fmtCny(c.refCny)}
-        </span>
+      <GapBar gap={c.gap} h={44} className="mt-4 w-full" />
+      <div className="mt-3 flex justify-between gap-6 tabular-nums">
+        <p className="text-neutral-600">
+          Биржийн үнэ <span className="font-semibold text-neutral-900">{fmtCny(c.tradeCny)}</span>
+        </p>
+        <p className="text-neutral-600">
+          Хилийн зах зээл <span className="font-semibold text-neutral-900">{fmtCny(c.refCny)}</span>
+        </p>
       </div>
-      <p className="mt-2 text-xs text-neutral-500">
-        Лавлах үнэ: {GRADE_LABEL[c.ref.grade]}, {c.ref.date} ({c.days} хоногийн зөрүүтэй), {c.ref.basis}.{" "}
-        <Link href={c.ref.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-0.5 underline underline-offset-2">
-          {c.ref.source} <ExternalLink className="size-3" />
-        </Link>
+      <p className="mt-5 text-neutral-600">
+        Лавлах үнэ: {GRADE_LABEL[c.ref.grade]}, {dots(c.ref.date)} ({c.days} хоногийн зөрүүтэй), {c.ref.basis}.
       </p>
-      <p className="mt-1 text-xs text-neutral-400">Зөрүүнд Хятадын талын агуулах, бүрдүүлэлтийн зардал, чанарын ялгаа орно. Зөрчил гэсэн үг биш.</p>
-    </div>
+      <Link href={c.ref.url} target="_blank" rel="noreferrer" className="mt-1 flex w-fit items-center gap-1 font-medium text-neutral-900 underline underline-offset-4">
+        {c.ref.source} <ExternalLink className="size-3.5" />
+      </Link>
+      <p className="mt-3 text-xs text-neutral-500">Зөрүүнд Хятадын талын агуулах, бүрдүүлэлтийн зардал, чанарын ялгаа орно. Зөрчил гэсэн үг биш.</p>
+    </section>
   );
 }
