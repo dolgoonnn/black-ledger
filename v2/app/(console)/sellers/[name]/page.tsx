@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink } from "lucide-react";
+import { Card, Kpi, Segments, dots } from "@/components/app/dash";
 import { DemoSellerProfile } from "@/components/app/demo-seller-profile";
 import { SignalChips } from "@/components/app/signal-chips";
 import { service } from "@/lib/service";
@@ -40,69 +41,96 @@ export default async function SellerPage({ params }: { params: Promise<{ name: s
   const maxT = Math.max(1, ...months.map((m) => m.tonnes));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Link href="/sellers" className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900">
+    <div className="space-y-4 text-sm">
+      <nav className="text-xs text-neutral-500">
+        <Link href="/sellers" className="inline-flex items-center gap-1 hover:text-neutral-900">
           <ArrowLeft className="size-3.5" /> Худалдагчид
         </Link>
-        <h1 className="mt-2 text-xl font-semibold tracking-tight">{name}</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          {mine.at(-1)?.tradeDate} – {mine[0]?.tradeDate} · МХБ-ийн нийтэлсэн мэдээгээр
+      </nav>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pb-2">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">{name}</h1>
+          <p className="mt-1 text-neutral-500">МХБ-ийн нийтэлсэн мэдээгээр</p>
+        </div>
+        <p className="rounded-full bg-white px-3.5 py-1.5 whitespace-nowrap text-neutral-700 tabular-nums">
+          {dots(mine.at(-1)?.tradeDate ?? "")} – {dots(mine[0]?.tradeDate ?? "")}
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-        <span>
-          <b>Зарсан нь ил, нийлүүлсэн нь ил биш.</b> {lots} лотын аль нь ч терминал, лаборатори, гааль, худалдан авагчийн баримтаар батлагдаагүй.
-        </span>
-        <Link href={`/sellers/${encodeURIComponent(DEMO_SELLER)}`} className="font-medium underline underline-offset-4">
-          Батлагдвал ингэж харагдана →
-        </Link>
+      <div className="flex items-start gap-3 rounded-2xl bg-white px-6 py-4">
+        <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-amber-500" />
+        <div>
+          <p className="text-neutral-800">
+            <b className="font-semibold text-neutral-900">Зарсан нь ил, нийлүүлсэн нь ил биш.</b> {lots.toLocaleString("en-US")} лотын аль нь ч терминал, лаборатори, гааль, худалдан авагчийн баримтаар батлагдаагүй.
+          </p>
+          <Link href={`/sellers/${encodeURIComponent(DEMO_SELLER)}`} className="mt-1 block w-fit font-medium text-neutral-900 underline underline-offset-4">
+            Батлагдвал ингэж харагдана →
+          </Link>
+        </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Term k="Арилжаа · лот" v={`${mine.length} · ${lots}`} sub={`${fmtT(tonnes, 0)} т · зах зээлийн ${market ? Math.round((tonnes / market) * 100) : 0}%`} />
-        <Term k="Гэрээний дүн" v={[...value].map(([c, v]) => `${(v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })}M ${c}`).join(" · ") || "—"} />
-        <Term k="Ганц худалдан авагчтай" v={`${singles} / ${withBidders}`} sub="Оролцогчийн тоо нийтлэгдсэн арилжаанаас" />
-        <Term k="Нийлүүлэлтийн баримт" v={`0 / ${lots} лот`} sub="Пилотод лот бүрт 4 баримт" warn />
-      </dl>
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <Kpi label="Арилжаа · лот" value={`${mine.length.toLocaleString("en-US")} · ${lots.toLocaleString("en-US")}`} hint={`${fmtT(tonnes, 0)} т · зах зээлийн ${market ? Math.round((tonnes / market) * 100) : 0}%`} />
+        <Kpi
+          label="Гэрээний дүн"
+          value={
+            value.size === 0 ? (
+              "—"
+            ) : (
+              <span className="flex gap-8">
+                {[...value].map(([c, v]) => (
+                  <span key={c} className="flex flex-col">
+                    {(v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1 })}
+                    <span className="mt-1.5 text-sm font-normal tracking-normal text-neutral-500">сая {c}</span>
+                  </span>
+                ))}
+              </span>
+            )
+          }
+        />
+        <Kpi label="Ганц худалдан авагчтай" value={`${singles} / ${withBidders}`} hint="Оролцогчийн тоо нийтлэгдсэн арилжаанаас" />
+        <Kpi label="Нийлүүлэлтийн баримт" value={`0 / ${lots.toLocaleString("en-US")} лот`} hint="Пилотод лот бүрт 4 баримт" tone="warn" />
+      </div>
 
       {months.length > 1 && (
-        <div className="rounded-lg border border-neutral-200 bg-white p-4">
-          <p className="mb-3 text-xs text-neutral-500">Сар бүрийн арилжсан тонн</p>
-          <div className="flex h-24 items-end gap-1">
+        <Card>
+          <h2 className="text-base font-semibold">
+            Сар бүрийн арилжсан тонн <span className="ml-1 text-sm font-normal text-neutral-500">мянган т</span>
+          </h2>
+          <div className="mt-6 flex gap-2">
             {months.map((m) => (
-              <div key={m.month} className="flex h-full flex-1 flex-col justify-end" title={`${m.month}: ${fmtT(m.tonnes, 0)} т`}>
-                <div className="rounded-t-sm bg-neutral-800" style={{ height: `${(m.tonnes / maxT) * 100}%` }} />
+              <div key={m.month} className="flex flex-1 flex-col items-center" title={`${dots(m.month)}: ${fmtT(m.tonnes, 0)} т`}>
+                <span className="text-xs font-medium text-neutral-700 tabular-nums">{Math.round(m.tonnes / 1000).toLocaleString("en-US")}</span>
+                <div className="relative mt-2 h-44 w-full max-w-5 overflow-hidden rounded-full bg-neutral-100">
+                  <div className="absolute inset-x-0 bottom-0 min-h-[8px] rounded-full bg-neutral-900" style={{ height: `${(m.tonnes / maxT) * 100}%` }} />
+                </div>
+                <span className="mt-2.5 text-xs text-neutral-500 tabular-nums">{dots(m.month)}</span>
               </div>
             ))}
           </div>
-          <div className="mt-2 flex justify-between text-[11px] text-neutral-400 tabular-nums">
-            <span>{months[0]?.month}</span>
-            <span>{months.at(-1)?.month}</span>
-          </div>
-        </div>
+        </Card>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-neutral-200 text-left text-xs text-neutral-500">
-              <th className="px-4 py-2 font-medium">Арилжаа</th>
-              <th className="hidden px-4 py-2 font-medium md:table-cell">Ангилал</th>
-              <th className="px-4 py-2 text-right font-medium">Лот · тонн</th>
-              <th className="px-4 py-2 text-right font-medium">Үнэ / т</th>
-              <th className="px-4 py-2 text-right font-medium">Оролцогч</th>
-              <th className="px-4 py-2 font-medium">Баримт</th>
-              <th className="px-4 py-2 font-medium">Анхаарах</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mine.map((t) => (
-              <tr key={`${t.code}|${t.orderNo}`} className="group relative border-b border-neutral-100 align-top last:border-0 hover:bg-neutral-50">
-                <td className="px-4 py-3 whitespace-nowrap">
+      <section className="rounded-2xl bg-white p-2">
+        <div className={`${COLS} px-4 pt-3 pb-1 text-xs text-neutral-500`}>
+          <span>Арилжаа</span>
+          <span>Ангилал</span>
+          <span className="text-right">Лот · тонн</span>
+          <span className="text-right">Үнэ / т</span>
+          <span className="text-right">Оролцогч</span>
+          <span className="text-right">Баримт</span>
+          <span />
+        </div>
+        <ul>
+          {mine.map((t) => {
+            const signals = signalsOf(t, book);
+            const expected = (t.lots ?? 0) * 4;
+            return (
+              <li key={`${t.code}|${t.orderNo}`} className={`${COLS} group relative rounded-xl px-4 py-3 hover:bg-neutral-50`}>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Link href={`/market/${encodeURIComponent(t.code)}`} className="font-mono text-[13px] font-medium after:absolute after:inset-0">
+                    <Link href={`/market/${encodeURIComponent(t.code)}`} className="font-mono text-[14px] font-semibold text-neutral-900 after:absolute after:inset-0">
                       {t.code}
                     </Link>
                     {t.sourceUrl && (
@@ -111,35 +139,32 @@ export default async function SellerPage({ params }: { params: Promise<{ name: s
                       </a>
                     )}
                   </div>
-                  <p className="text-xs text-neutral-500">
-                    {t.tradeDate} · {t.contractType}
+                  <p className="mt-0.5 text-xs text-neutral-500 tabular-nums">
+                    {dots(t.tradeDate)} · {t.contractType}
                   </p>
-                </td>
-                <td className="hidden px-4 py-3 text-neutral-700 md:table-cell">{t.category}</td>
-                <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">
-                  {t.lots ?? "—"} лот<p className="text-xs text-neutral-500">{fmtT(t.tonnes, 0)} т</p>
-                </td>
-                <td className="px-4 py-3 text-right whitespace-nowrap tabular-nums">{fmtMoney(t.price, t.currency)}</td>
-                <td className="px-4 py-3 text-right tabular-nums">{t.bidders ?? "—"}</td>
-                <td className="px-4 py-3 text-xs whitespace-nowrap text-neutral-500 tabular-nums">0/{(t.lots ?? 0) * 4}</td>
-                <td className="px-4 py-3">
-                  <SignalChips signals={signalsOf(t, book)} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-neutral-700">{t.category}</p>
+                  {signals.length > 0 && <SignalChips signals={signals} className="mt-1.5" />}
+                </div>
+                <div className="text-right whitespace-nowrap text-neutral-700 tabular-nums">
+                  {t.lots ?? "—"} лот
+                  <p className="mt-0.5 text-xs text-neutral-500">{fmtT(t.tonnes, 0)} т</p>
+                </div>
+                <p className="text-right text-[15px] font-semibold whitespace-nowrap tabular-nums">{fmtMoney(t.price, t.currency)}</p>
+                <p className="text-right text-neutral-700 tabular-nums">{t.bidders ?? "—"}</p>
+                <div className="flex flex-col items-end gap-1.5">
+                  <Segments filled={0} total={10} />
+                  <p className="text-xs whitespace-nowrap text-neutral-400 tabular-nums">0 / {expected}</p>
+                </div>
+                <ChevronRight className="size-4 text-neutral-300 group-hover:text-neutral-500" />
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </div>
   );
 }
 
-function Term({ k, v, sub, warn }: { k: string; v: string; sub?: string; warn?: boolean }) {
-  return (
-    <div className="min-w-0 rounded-lg border border-neutral-200 bg-white p-4">
-      <dt className="text-xs text-neutral-500">{k}</dt>
-      <dd className={`mt-1 truncate text-lg font-semibold tabular-nums ${warn ? "text-amber-700" : ""}`}>{v}</dd>
-      {sub && <dd className="text-xs text-neutral-400">{sub}</dd>}
-    </div>
-  );
-}
+const COLS = "grid grid-cols-[190px_minmax(0,1fr)_110px_130px_80px_110px_16px] items-center gap-x-6";
