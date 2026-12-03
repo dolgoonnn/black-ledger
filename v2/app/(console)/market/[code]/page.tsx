@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronRight, ExternalLink, Info } from "lucide-react";
+import { BorderCard } from "@/components/app/border-price";
 import { SignalChips, sellerHref } from "@/components/app/signal-chips";
 import { StatusBadge } from "@/components/app/status-badge";
 import { isCoal, priceBook, signalsOf, type Signal } from "@/lib/comex/analytics";
+import { compareToBorder } from "@/lib/comex/benchmark";
 import { allTrades } from "@/lib/comex/history";
 import { DEMO_CODE, demoTrade, tradeDocs, tradeFromComex, type Trade } from "@/lib/comex/orders";
 import { SLOT_SHORT } from "@/lib/domain/labels";
@@ -34,6 +36,7 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
   const { trade, signals } = found;
   const { order, demo } = trade;
   const docs = tradeDocs(trade);
+  const border = demo ? undefined : compareToBorder(order);
 
   return (
     <div className="space-y-6">
@@ -71,6 +74,8 @@ export default async function TradePage({ params }: { params: Promise<{ code: st
         <Term k="Үнэ / т" v={fmtMoney(order.price, order.currency)} sub={order.floorPrice !== undefined ? `доод ${fmtMoney(order.floorPrice, order.currency)}` : undefined} />
         <Term k="Баримт" v={`${docs.received} / ${docs.expected}`} sub="лот бүрт 4" />
       </dl>
+
+      {border && <BorderCard c={border} />}
 
       <div className="rounded-lg border border-neutral-200 bg-white px-4 py-3 text-sm">
         <p className="text-xs text-neutral-500">Чанарын нөхцөл{demo ? "" : " (МХБ-ийн зарласнаар)"}</p>
