@@ -1,0 +1,202 @@
+[
+  {
+    "hash": "0x980388429c379defcd5f336a7a04f297e1fd75ca54e89bcc35963e7d152b88db",
+    "lotId": "CO-26-1184",
+    "slot": "terminal",
+    "fileName": "CO-26-1184-terminal.pdf",
+    "issuer": "Итгэмжлэгдсэн терминал №2 (Гашуунсухайт)",
+    "docNo": "ЖА-1184-02",
+    "issuedAt": "2026-11-24",
+    "source": "scale",
+    "weightT": 6400
+  },
+  {
+    "hash": "0xba14a8e1c3600309e42cfb001102e1ca1494b6707d317cf14e9af862d52386da",
+    "lotId": "CO-26-1184",
+    "slot": "lab",
+    "fileName": "CO-26-1184-lab.pdf",
+    "issuer": "Биржийн итгэмжлэгдсэн лаборатори",
+    "docNo": "СШ-26/1184",
+    "issuedAt": "2026-11-24",
+    "source": "paper",
+    "quality": {
+      "ash": 10.1,
+      "sulfur": 0.62,
+      "moisture": 8.1,
+      "calorific": 7210,
+      "coking": 82
+    }
+  },
+  {
+    "hash": "0xbc8a60d8ac295ee2ca22e41856c0e442607cbeef4eef10818afd8839bf81e8f6",
+    "lotId": "CO-26-1184",
+    "slot": "customs",
+    "fileName": "CO-26-1184-customs.pdf",
+    "issuer": "Гашуунсухайт боомтын гаалийн хяналтын бүс",
+    "docNo": "ГМ-2611-1184",
+    "issuedAt": "2026-11-24",
+    "source": "paper",
+    "weightT": 6392.4
+  },
+  {
+    "hash": "0x2b16c77a6a19c39b02687844b6e9e10447b8d054151652e826a77e820618da85",
+    "lotId": "CO-26-1184",
+    "slot": "buyer",
+    "fileName": "CO-26-1184-buyer.pdf",
+    "issuer": "Худалдан авагч Б (БНХАУ) · Ганцмод",
+    "docNo": "ХА-1184",
+    "issuedAt": "2026-11-24",
+    "source": "paper",
+    "weightT": 6388.1
+  },
+  {
+    "hash": "0xeabb4210b43fed323db4d8f8ecadd01a98587e3c4aceb5593fc2cbc3b2d80e9d",
+    "lotId": "CO-26-1187",
+    "slot": "terminal",
+    "fileName": "CO-26-1187-terminal.pdf",
+    "issuer": "Итгэмжлэгдсэн терминал №2 (Гашуунсухайт)",
+    "docNo": "ЖА-1187-02",
+    "issuedAt": "2026-11-27",
+    "source": "scale",
+    "weightT": 6400
+  },
+  {
+    "hash": "0xb0cb8a4f8fff499ba14b2a17d1e552e8ddfbdb831b3063ea505481a2b4007d64",
+    "lotId": "CO-26-1187",
+    "slot": "lab",
+    "fileName": "CO-26-1187-lab.pdf",
+    "issuer": "Биржийн итгэмжлэгдсэн лаборатори",
+    "docNo": "СШ-26/1187",
+    "issuedAt": "2026-11-27",
+    "source": "paper",
+    "quality": {
+      "ash": 10.3,
+      "sulfur": 0.66,
+      "moisture": 8.4,
+      "calorific": 7160,
+      "coking": 80
+    }
+  },
+  {
+    "hash": "0x625b7dea30dc7ad19c90a6ec4e6f33b0e9308fd6a63ba3228b0a32195cd9bfbb",
+    "lotId": "CO-26-1187",
+    "slot": "customs",
+    "fileName": "CO-26-1187-customs.pdf",
+    "issuer": "Гашуунсухайт боомтын гаалийн хяналтын бүс",
+    "docNo": "ГМ-2611-1187",
+    "issuedAt": "2026-11-27",
+    "source": "paper",
+    "weightT": 6208
+  },
+  {
+    "hash": "0xf734c778ea7fb11da6fcad6e00e35dbc4c1e8574d1c3a6f85946b0613a518148",
+    "lotId": "CO-26-1187",
+    "slot": "buyer",
+    "fileName": "CO-26-1187-buyer.pdf",
+    "issuer": "Худалдан авагч Б (БНХАУ) · Ганцмод",
+    "docNo": "ХА-1187",
+    "issuedAt": "2026-11-27",
+    "source": "paper",
+    "weightT": 6203.5
+  },
+  {
+    "hash": "0x9690c112eedcb1e0e8f57d7ced93710bc5e9a496688327235ac8ae8525584831",
+    "lotId": "CO-26-1190",
+    "slot": "terminal",
+    "fileName": "CO-26-1190-terminal.pdf",
+    "issuer": "Итгэмжлэгдсэн терминал №2 (Гашуунсухайт)",
+    "docNo": "ЖА-1190-02",
+    "issuedAt": "2026-11-27",
+    "source": "scale",
+    "weightT": 6400
+  },
+  {
+    "hash": "0x4e238271b54aca49952df0fe035f10dc5eb7933e510877bc1df83b13d8bdaaad",
+    "lotId": "CO-26-1190",
+    "slot": "lab",
+    "fileName": "CO-26-1190-lab.pdf",
+    "issuer": "Биржийн итгэмжлэгдсэн лаборатори",
+    "docNo": "СШ-26/1190",
+    "issuedAt": "2026-11-27",
+    "source": "paper",
+    "quality": {
+      "ash": 9.8,
+      "sulfur": 0.58,
+      "moisture": 7.9,
+      "calorific": 7260,
+      "coking": 84
+    }
+  },
+  {
+    "hash": "0xac35474e2b8ddffe2ab9580575571f06c9efa89c51dbe47e091cf66416d4d407",
+    "lotId": "CO-26-1190",
+    "slot": "customs",
+    "fileName": "CO-26-1190-customs.pdf",
+    "issuer": "Гашуунсухайт боомтын гаалийн хяналтын бүс",
+    "docNo": "ГМ-2611-1190",
+    "issuedAt": "2026-11-27",
+    "source": "paper",
+    "weightT": 6391
+  },
+  {
+    "hash": "0xf2499ad8738dc5342e9b146728e2a6d1da20fa6e64fb6694285b7b2724172e3a",
+    "lotId": "CO-26-1190",
+    "slot": "buyer",
+    "fileName": "CO-26-1190-buyer.pdf",
+    "issuer": "Худалдан авагч Б (БНХАУ) · Ганцмод",
+    "docNo": "ХА-1190",
+    "issuedAt": "2026-11-27",
+    "source": "paper",
+    "weightT": 6389.2
+  },
+  {
+    "hash": "0xf5d4e6f05fe87d207727f4ca9e3400b87e881b264d535046ea7fab0c7e349a2d",
+    "lotId": "CO-26-1192",
+    "slot": "terminal",
+    "fileName": "CO-26-1192-terminal.pdf",
+    "issuer": "Итгэмжлэгдсэн терминал №2 (Гашуунсухайт)",
+    "docNo": "ЖА-1192-02",
+    "issuedAt": "2026-11-29",
+    "source": "scale",
+    "weightT": 6400
+  },
+  {
+    "hash": "0xac117ad3726b170d26bb95691cb0b464e8a427752c0eb02db645cef2aaf0426b",
+    "lotId": "CO-26-1192",
+    "slot": "lab",
+    "fileName": "CO-26-1192-lab.pdf",
+    "issuer": "Биржийн итгэмжлэгдсэн лаборатори",
+    "docNo": "СШ-26/1192",
+    "issuedAt": "2026-11-29",
+    "source": "paper",
+    "quality": {
+      "ash": 11.2,
+      "sulfur": 0.71,
+      "moisture": 8.6,
+      "calorific": 7080,
+      "coking": 78
+    }
+  },
+  {
+    "hash": "0x7f9db0f50df18ada9aa2818bbc6ecd4f94720bf914210bcb0c714db4b20f8ce4",
+    "lotId": "CO-26-1192",
+    "slot": "customs",
+    "fileName": "CO-26-1192-customs.pdf",
+    "issuer": "Гашуунсухайт боомтын гаалийн хяналтын бүс",
+    "docNo": "ГМ-2611-1192",
+    "issuedAt": "2026-11-29",
+    "source": "paper",
+    "weightT": 6397.2
+  },
+  {
+    "hash": "0x05c0e9e98b7d61ef3c0ba6e40c2fbf9b30a1c0710b55c91c5947ffa5f1dc9c62",
+    "lotId": "CO-26-1192",
+    "slot": "buyer",
+    "fileName": "CO-26-1192-buyer.pdf",
+    "issuer": "Худалдан авагч Б (БНХАУ) · Ганцмод",
+    "docNo": "ХА-1192",
+    "issuedAt": "2026-11-29",
+    "source": "paper",
+    "weightT": 6395
+  }
+]
