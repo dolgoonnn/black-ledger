@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, Building2, FileSearch, Inbox, LayoutDashboard, ShieldCheck, UserRound } from "lucide-react";
+import { Boxes, Building2, ChartCandlestick, FileSearch, LayoutGrid, ShieldCheck, UserRound } from "lucide-react";
 import { Logo, LogoMark } from "@/components/app/logo";
 import { NavLink } from "@/components/app/nav-link";
 import { ResetDemo } from "@/components/app/reset-demo";
@@ -8,9 +8,8 @@ import { service } from "@/lib/service";
 
 export const dynamic = "force-dynamic";
 
-export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
-  const open = service()
-    .listLots()
+export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
+  const open = (await service().listLots())
     .filter((l) => l.status === "mismatch" || l.status === "ready").length;
   const network = service().notary.network;
   return (
@@ -26,19 +25,19 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
         <nav className="flex flex-col gap-1">
           <p className="px-3 pt-2 pb-1.5 text-xs text-neutral-400">Хяналт</p>
           <NavLink href="/control">
-            <LayoutDashboard className="size-[18px]" strokeWidth={1.75} /> Хяналтын самбар
+            <LayoutGrid className="size-[18px]" strokeWidth={1.75} /> Хяналтын самбар
           </NavLink>
           <NavLink href="/market">
-            <Activity className="size-[18px]" strokeWidth={1.75} /> Арилжааны бүртгэл
+            <ChartCandlestick className="size-[18px]" strokeWidth={1.75} /> Арилжааны бүртгэл
           </NavLink>
           <NavLink href="/sellers">
-            <Building2 className="size-[18px]" strokeWidth={1.75} /> Худалдагчид
+            <Building2 className="size-[18px]" strokeWidth={1.75} /> Нийлүүлэгчид
           </NavLink>
           <NavLink href="/" exact>
-            <Inbox className="size-[18px]" strokeWidth={1.75} /> Лотууд
+            <Boxes className="size-[18px]" strokeWidth={1.75} /> Лотууд
             {open > 0 && <span className="ml-auto text-sm font-medium tabular-nums opacity-60">{open}</span>}
           </NavLink>
-          <p className="px-3 pt-5 pb-1.5 text-xs text-neutral-400">Нийтийн</p>
+          <p className="px-3 pt-5 pb-1.5 text-xs text-neutral-400">Нийтэд нээлттэй</p>
           <NavLink href="/verify">
             <FileSearch className="size-[18px]" strokeWidth={1.75} /> Баримт шалгах
           </NavLink>
@@ -66,6 +65,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
           <nav className="flex gap-3 text-sm">
             <Link href="/control">Самбар</Link>
             <Link href="/market">Арилжаа</Link>
+            <Link href="/sellers">Нийлүүлэгчид</Link>
             <Link href="/">Лотууд</Link>
             <Link href="/verify">Шалгах</Link>
           </nav>

@@ -18,6 +18,7 @@ import {
 import { ChainNotary, chainConfigFromEnv } from "./notary/chain";
 import { MockNotary } from "./notary/mock";
 import type { Notary } from "./notary/types";
+import { MemoryStore, storeFromEnv, type LotStore } from "./store";
 
 export type ErrorCode = "NOT_FOUND" | "VALIDATION" | "NEEDS_MANUAL" | "CONFLICT" | "NOTARY";
 
@@ -54,34 +55,45 @@ export interface ManualFields {
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 
 export class LedgerService {
-  private lots = new Map<string, Lot>();
-
   constructor(
     readonly notary: Notary,
     private readonly now: () => Date = () => new Date(),
-  ) {
-    this.reset();
+    readonly store: LotStore = new MemoryStore(),
+  ) {}
+
+  /** Every call reads the stored lots afresh: another function may have changed them. */
+  private async lots(): Promise<Map<string, Lot>> {
+    let list = await this.store.load();
+    if (!list) {
+      list = seedLots(this.now());
+      await this.store.save(list);
+    }
+    return new Map(list.map((l) => [l.terms.lotId, l]));
   }
 
-  reset() {
-    this.lots.clear();
-    for (const lot of seedLots(this.now())) this.lots.set(lot.terms.lotId, lot);
+  private save(lots: Map<string, Lot>): Promise<void> {
+    return this.store.save([...lots.values()]);
   }
 
-  listLots(): LotSummary[] {
-    return [...this.lots.values()].map((l) => summaryOf(viewOf(l)));
+  async reset(): Promise<void> {
+    await this.store.save(seedLots(this.now()));
   }
 
-  getLot(id: string): LotView {
-    return viewOf(this.lot(id));
+  async listLots(): Promise<LotSummary[]> {
+    return [...(await this.lots()).values()].map((l) => summaryOf(viewOf(l)));
+  }
+
+  async getLot(id: string): Promise<LotView> {
+    return viewOf(lotIn(await this.lots(), id));
   }
 
   /**
    * Attach a document to a lot slot. A recognised sample fills its fields automatically;
    * anything else needs the officer to type the weight (or quality) and is flagged as manual.
    */
-  addDocument(id: string, slot: Slot, file: { name: string; bytes: Uint8Array }, manual?: ManualFields): LotView {
-    const lot = this.lot(id);
+  async addDocument(id: string, slot: Slot, file: { name: string; bytes: Uint8Array }, manual?: ManualFields): Promise<LotView> {
+    const lots = await this.lots();
+    const lot = lotIn(lots, id);
     if (!SLOTS.includes(slot)) throw new AppError("VALIDATION", `Тодорхойгүй баримтын төрөл: ${slot}`);
     if (lot.decision) throw new AppError("CONFLICT", "Энэ лотын шийдвэр битүүмжлэгдсэн. Баримт нэмэх боломжгүй.");
     if (file.bytes.length === 0) throw new AppError("VALIDATION", "Файл хоосон байна.");
@@ -96,10 +108,10 @@ export class LedgerService {
     if (known && known.lotId !== lot.terms.lotId) {
       throw new AppError("VALIDATION", `Энэ баримт ${known.lotId} лотынх байна.`);
     }
-    for (const other of this.lots.values()) {
+    for (const other of lots.values()) {
       for (const s of SLOTS) {
         const d = other.docs[s];
-        if (d && d.hash === hash && !(other === lot && s === slot)) {
+        if (d && d.hash === hash && !(other.terms.lotId === lot.terms.lotId && s === slot)) {
           throw new AppError("CONFLICT", `Энэ файл аль хэдийн ${other.terms.lotId} лотын «${SLOT_LABEL[s]}»-д бүртгэгдсэн.`);
         }
       }
@@ -121,22 +133,25 @@ export class LedgerService {
       text: `${SLOT_LABEL[slot]} ${doc.extraction === "manual" ? "гараар бүртгэв" : "хүлээн авав"}${doc.docNo ? ` · ${doc.docNo}` : ""}`,
       ref: hash,
     });
+    await this.save(lots);
     return viewOf(lot);
   }
 
-  removeDocument(id: string, slot: Slot): LotView {
-    const lot = this.lot(id);
+  async removeDocument(id: string, slot: Slot): Promise<LotView> {
+    const lots = await this.lots();
+    const lot = lotIn(lots, id);
     if (lot.decision) throw new AppError("CONFLICT", "Битүүмжлэгдсэн лотын баримтыг устгах боломжгүй.");
     const doc = lot.docs[slot];
     if (!doc) throw new AppError("NOT_FOUND", "Баримт олдсонгүй.");
     delete lot.docs[slot];
     lot.events.push({ at: this.now().toISOString(), actor: OFFICER, kind: "document", text: `${SLOT_LABEL[slot]} хасав`, ref: doc.hash });
+    await this.save(lots);
     return viewOf(lot);
   }
 
   /** Record the officer's decision and seal it on the public notary. */
   async decide(id: string, action: Action, reason: string, note?: string): Promise<LotView> {
-    const lot = this.lot(id);
+    const lot = lotIn(await this.lots(), id);
     if (lot.decision) throw new AppError("CONFLICT", "Энэ лотын шийдвэр аль хэдийн битүүмжлэгдсэн.");
     if (!REASONS[action]) throw new AppError("VALIDATION", "Шийдвэрийн төрөл буруу.");
     if (!reason.trim()) throw new AppError("VALIDATION", "Шалтгаанаа сонгоно уу.");
@@ -159,10 +174,15 @@ export class LedgerService {
       throw new AppError("NOTARY", `Битүүмжлэл амжилтгүй: ${err instanceof Error ? err.message : String(err)}`);
     }
 
-    lot.decision = { action, reason, note: note?.trim() || undefined, decidedAt, decidedBy: OFFICER, recordHash: hash, documents, seal };
-    lot.events.push({ at: decidedAt, actor: OFFICER, kind: "decision", text: `${ACTION_PAST[action]}: ${reason}` });
-    lot.events.push({ at: seal.sealedAt, actor: "LotNotary", kind: "seal", text: `Нийтийн бүртгэлд битүүмжлэв · ${documents.length} баримт`, ref: seal.txHash });
-    return viewOf(lot);
+    // The seal takes seconds; re-read so changes to other lots made meanwhile are not overwritten.
+    const lots = await this.lots();
+    const fresh = lotIn(lots, id);
+    if (fresh.decision) throw new AppError("CONFLICT", "Энэ лотын шийдвэр аль хэдийн битүүмжлэгдсэн.");
+    fresh.decision = { action, reason, note: note?.trim() || undefined, decidedAt, decidedBy: OFFICER, recordHash: hash, documents, seal };
+    fresh.events.push({ at: decidedAt, actor: OFFICER, kind: "decision", text: `${ACTION_PAST[action]}: ${reason}` });
+    fresh.events.push({ at: seal.sealedAt, actor: "LotNotary", kind: "seal", text: `Нийтийн бүртгэлд битүүмжлэв · ${documents.length} баримт`, ref: seal.txHash });
+    await this.save(lots);
+    return viewOf(fresh);
   }
 
   /** Check a file: is it in our records, and (independently) on the public chain? */
@@ -173,7 +193,7 @@ export class LedgerService {
 
   async verifyHash(hash: Hex): Promise<VerifyResult> {
     const result: VerifyResult = { hash };
-    for (const lot of this.lots.values()) {
+    for (const lot of (await this.lots()).values()) {
       for (const s of SLOTS) {
         const d = lot.docs[s];
         if (d?.hash === hash) {
@@ -192,7 +212,7 @@ export class LedgerService {
 
   /** Public record page: the sealed decision, re-checked against the chain. */
   async publicRecord(recordHashHex: Hex) {
-    const lot = [...this.lots.values()].find((l) => l.decision?.recordHash === recordHashHex);
+    const lot = [...(await this.lots()).values()].find((l) => l.decision?.recordHash === recordHashHex);
     const onChain = await this.notary.findRecord(recordHashHex).catch(() => undefined);
     if (!lot && !onChain) throw new AppError("NOT_FOUND", "Ийм бүртгэл олдсонгүй.");
     return { lot: lot ? viewOf(lot) : undefined, onChain };
@@ -224,20 +244,21 @@ export class LedgerService {
     };
   }
 
-  private lot(id: string): Lot {
-    const lot = this.lots.get(id);
-    if (!lot) throw new AppError("NOT_FOUND", `${id} лот олдсонгүй.`);
-    return lot;
-  }
 }
 
-// One service per server process. Survives Next dev hot reloads via globalThis.
+function lotIn(lots: Map<string, Lot>, id: string): Lot {
+  const lot = lots.get(id);
+  if (!lot) throw new AppError("NOT_FOUND", `${id} лот олдсонгүй.`);
+  return lot;
+}
+
+// One service per server process (state itself lives in the store). Survives Next dev hot reloads.
 const g = globalThis as unknown as { __blService?: LedgerService };
 
 export function service(): LedgerService {
   if (!g.__blService) {
     const notary: Notary = process.env.NOTARY_MODE === "chain" ? new ChainNotary(chainConfigFromEnv()) : new MockNotary();
-    g.__blService = new LedgerService(notary);
+    g.__blService = new LedgerService(notary, undefined, storeFromEnv());
   }
   return g.__blService;
 }

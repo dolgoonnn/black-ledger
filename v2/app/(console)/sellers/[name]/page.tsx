@@ -12,18 +12,15 @@ import { fmtMoney, fmtT } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-const DEMO_SELLER = service().listLots()[0]?.seller ?? "";
-
 export async function generateMetadata({ params }: { params: Promise<{ name: string }> }): Promise<Metadata> {
   return { title: decodeURIComponent((await params).name) };
 }
 
 export default async function SellerPage({ params }: { params: Promise<{ name: string }> }) {
   const name = decodeURIComponent((await params).name);
-  const demoLots = service()
-    .listLots()
-    .filter((l) => l.seller === name)
-    .map((l) => service().getLot(l.lotId));
+  const demo = await service().listLots();
+  const demoSeller = demo[0]?.seller ?? "";
+  const demoLots = await Promise.all(demo.filter((l) => l.seller === name).map((l) => service().getLot(l.lotId)));
   if (demoLots.length > 0) return <DemoSellerProfile name={name} lots={demoLots} />;
   const coal = (await allTrades()).trades.filter(isCoal);
   const book = priceBook(coal);
@@ -44,7 +41,7 @@ export default async function SellerPage({ params }: { params: Promise<{ name: s
     <div className="space-y-4 text-sm">
       <nav className="text-xs text-neutral-500">
         <Link href="/sellers" className="inline-flex items-center gap-1 hover:text-neutral-900">
-          <ArrowLeft className="size-3.5" /> Худалдагчид
+          <ArrowLeft className="size-3.5" /> Нийлүүлэгчид
         </Link>
       </nav>
 
@@ -64,7 +61,7 @@ export default async function SellerPage({ params }: { params: Promise<{ name: s
           <p className="text-neutral-800">
             <b className="font-semibold text-neutral-900">Зарсан нь ил, нийлүүлсэн нь ил биш.</b> {lots.toLocaleString("en-US")} лотын аль нь ч терминал, лаборатори, гааль, худалдан авагчийн баримтаар батлагдаагүй.
           </p>
-          <Link href={`/sellers/${encodeURIComponent(DEMO_SELLER)}`} className="mt-1 block w-fit font-medium text-neutral-900 underline underline-offset-4">
+          <Link href={`/sellers/${encodeURIComponent(demoSeller)}`} className="mt-1 block w-fit font-medium text-neutral-900 underline underline-offset-4">
             Батлагдвал ингэж харагдана →
           </Link>
         </div>

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ code: str
 }
 
 async function load(code: string): Promise<{ trade: Trade; signals: Signal[] } | undefined> {
-  if (code === DEMO_CODE) return { trade: demoTrade(service().listLots()), signals: [] };
+  if (code === DEMO_CODE) return { trade: demoTrade(await service().listLots()), signals: [] };
   const { trades } = await allTrades();
   const order = trades.find((l) => l.code === code);
   if (!order) return undefined;

@@ -18,7 +18,7 @@ const COLS = "grid grid-cols-[minmax(0,1fr)_200px_110px_150px_120px_16px] items-
 export default async function MarketPage() {
   const feed = await recentComexLots(10);
   const trades = feed.lots.map(tradeFromComex);
-  const demo = demoTrade(service().listLots());
+  const demo = demoTrade(await service().listLots());
   const coal = feed.lots.filter((l) => l.product === "Нүүрс");
   const tonnes = coal.reduce((s, l) => s + (l.tonnes ?? 0), 0);
   const lotCount = trades.reduce((s, t) => s + t.lots.length, 0);

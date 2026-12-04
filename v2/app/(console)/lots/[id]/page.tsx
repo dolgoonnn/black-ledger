@@ -17,9 +17,9 @@ import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-function load(id: string): LotView {
+async function load(id: string): Promise<LotView> {
   try {
-    return service().getLot(decodeURIComponent(id));
+    return await service().getLot(decodeURIComponent(id));
   } catch (e) {
     if (isAppError(e) && e.code === "NOT_FOUND") notFound();
     throw e;
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function LotPage({ params }: { params: Promise<{ id: string }> }) {
-  const lot = load((await params).id);
+  const lot = await load((await params).id);
   const { terms, reconciliation: r, decision } = lot;
   const locked = Boolean(decision);
 

@@ -8,21 +8,21 @@ import { allTrades } from "@/lib/comex/history";
 import { fmtT } from "@/lib/format";
 import { service } from "@/lib/service";
 
-export const metadata: Metadata = { title: "Худалдагчид" };
+export const metadata: Metadata = { title: "Нийлүүлэгчид" };
 export const dynamic = "force-dynamic";
 
 export default async function SellersPage() {
   const coal = (await allTrades()).trades.filter(isCoal);
   const rows = sellerStats(coal, priceBook(coal));
   const total = rows.reduce((s, r) => s + r.tonnes, 0);
-  const demo = service().listLots();
+  const demo = await service().listLots();
   const first = coal.at(-1)?.tradeDate;
   const last = coal[0]?.tradeDate;
   const demoDocs = demo.reduce((s, l) => s + l.docsReceived, 0);
 
   return (
     <div className="space-y-4">
-      <PageHead title="Худалдагчид" aside={first && last ? `${dots(first)} – ${dots(last)}` : undefined} />
+      <PageHead title="Нийлүүлэгчид" aside={first && last ? `${dots(first)} – ${dots(last)}` : undefined} />
 
       {demo.length > 0 && (
         <Link href={sellerHref(demo[0].seller)} className="group block rounded-2xl bg-white p-2 hover:bg-neutral-50">
