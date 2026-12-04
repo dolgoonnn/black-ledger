@@ -150,7 +150,7 @@ export default async function ControlPage() {
 
         <Card>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-base font-semibold">Худалдагчид</h2>
+            <h2 className="text-base font-semibold">Нийлүүлэгчид</h2>
             <Link href="/sellers" className="text-sm text-neutral-500 hover:text-neutral-900">
               Бүгд ({sellers.length}) →
             </Link>

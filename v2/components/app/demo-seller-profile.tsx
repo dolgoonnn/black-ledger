@@ -31,7 +31,7 @@ export function DemoSellerProfile({ name, lots }: { name: string; lots: LotView[
     <div className="space-y-4 text-sm">
       <nav className="text-xs text-neutral-500">
         <Link href="/sellers" className="inline-flex items-center gap-1 hover:text-neutral-900">
-          <ArrowLeft className="size-3.5" /> Худалдагчид
+          <ArrowLeft className="size-3.5" /> Нийлүүлэгчид
         </Link>
       </nav>
 
